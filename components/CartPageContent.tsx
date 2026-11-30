@@ -1,0 +1,70 @@
+"use client";
+
+import Link from "next/link";
+import { useCart } from "@/lib/use-cart";
+import CartLines from "./CartLines";
+import CartSummary from "./CartSummary";
+
+export default function CartPageContent() {
+  const { count, clear } = useCart();
+
+  if (count === 0) {
+    return (
+      <div className="rounded-2xl border border-border bg-white px-6 py-16 text-center">
+        <div className="text-6xl" aria-hidden>
+          🍽️
+        </div>
+        <p className="mt-4 text-lg font-bold">سبد خرید شما خالی است</p>
+        <p className="mt-1 text-sm text-muted">
+          از منو غذای مورد علاقه‌تان را انتخاب کنید.
+        </p>
+        <Link
+          href="/#menu"
+          className="mt-6 inline-block rounded-full bg-brand px-7 py-3 text-sm font-bold text-on-brand hover:bg-brand-dark"
+        >
+          مشاهده منو
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <section className="rounded-2xl border border-border bg-white p-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-extrabold">آیتم‌های سفارش</h2>
+          <button
+            type="button"
+            onClick={clear}
+            className="text-xs text-muted hover:text-brand"
+          >
+            خالی کردن سبد
+          </button>
+        </div>
+        <CartLines />
+        <Link
+          href="/#menu"
+          className="mt-2 inline-block text-sm font-semibold text-brand"
+        >
+          + افزودن غذای بیشتر
+        </Link>
+      </section>
+
+      <aside className="h-fit space-y-4 rounded-2xl border border-border bg-white p-4 lg:sticky lg:top-24">
+        <h2 className="font-extrabold">خلاصه سفارش</h2>
+        <CartSummary />
+        {/* مرحله بعد: فرم آدرس، انتخاب پیک/بیرون‌بر و پرداخت */}
+        <button
+          type="button"
+          disabled
+          className="w-full cursor-not-allowed rounded-full bg-brand/40 py-3 text-base font-bold text-on-brand"
+        >
+          ثبت سفارش (به‌زودی)
+        </button>
+        <p className="text-center text-xs text-muted">
+          ثبت نهایی و پرداخت آنلاین در مرحله بعد اضافه می‌شود.
+        </p>
+      </aside>
+    </div>
+  );
+}
