@@ -6,7 +6,7 @@ import CartLines from "./CartLines";
 import CartSummary from "./CartSummary";
 
 export default function CartPageContent() {
-  const { count, clear } = useCart();
+  const { count, clear, meetsMinOrder } = useCart();
 
   if (count === 0) {
     return (
@@ -53,16 +53,24 @@ export default function CartPageContent() {
       <aside className="h-fit space-y-4 rounded-2xl border border-border bg-white p-4 lg:sticky lg:top-24">
         <h2 className="font-extrabold">خلاصه سفارش</h2>
         <CartSummary />
-        {/* مرحله بعد: فرم آدرس، انتخاب پیک/بیرون‌بر و پرداخت */}
-        <button
-          type="button"
-          disabled
-          className="w-full cursor-not-allowed rounded-full bg-brand/40 py-3 text-base font-bold text-on-brand"
-        >
-          ثبت سفارش (به‌زودی)
-        </button>
+        {meetsMinOrder ? (
+          <Link
+            href="/checkout"
+            className="block rounded-full bg-brand py-3 text-center text-base font-bold text-on-brand transition hover:bg-brand-dark"
+          >
+            ادامه و ثبت سفارش
+          </Link>
+        ) : (
+          <button
+            type="button"
+            disabled
+            className="w-full cursor-not-allowed rounded-full bg-brand/40 py-3 text-base font-bold text-on-brand"
+          >
+            ادامه و ثبت سفارش
+          </button>
+        )}
         <p className="text-center text-xs text-muted">
-          ثبت نهایی و پرداخت آنلاین در مرحله بعد اضافه می‌شود.
+          پرداخت به‌صورت نقدی یا کارت‌خوان هنگام تحویل انجام می‌شود.
         </p>
       </aside>
     </div>

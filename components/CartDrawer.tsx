@@ -39,8 +39,10 @@ export default function CartDrawer() {
         aria-label="سبد خرید"
         aria-hidden={!open}
         inert={!open}
-        className={`fixed inset-y-0 end-0 z-50 flex w-full max-w-md flex-col bg-white shadow-2xl transition-transform duration-300 ${
-          open ? "translate-x-0" : "rtl:-translate-x-full ltr:translate-x-full"
+        className={`fixed inset-y-0 end-0 z-50 flex w-full max-w-md flex-col bg-white transition-transform duration-300 ${
+          open
+            ? "translate-x-0 shadow-2xl"
+            : "rtl:-translate-x-full ltr:translate-x-full"
         }`}
       >
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-4">
