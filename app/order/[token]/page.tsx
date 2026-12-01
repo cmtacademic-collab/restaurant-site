@@ -22,7 +22,7 @@ export default function OrderPage({
   searchParams,
 }: PageProps<"/order/[token]">) {
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-8">
+    <div className="w-full px-4 py-6">
       <Suspense
         fallback={
           <div className="h-64 animate-pulse rounded-2xl bg-surface" aria-busy />

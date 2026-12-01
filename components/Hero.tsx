@@ -18,11 +18,11 @@ export default function Hero() {
         aria-hidden
         className="pointer-events-none absolute -top-24 start-[-6rem] h-72 w-72 rounded-full bg-brand-soft blur-3xl"
       />
-      <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-12 text-center sm:pt-16">
+      <div className="relative px-4 pb-8 pt-8 text-center">
         <p className="mb-3 text-sm font-semibold text-brand">
           سفارش مستقیم از رستوران
         </p>
-        <h1 className="text-4xl font-extrabold leading-tight sm:text-5xl">
+        <h1 className="text-3xl font-extrabold leading-tight">
           رستوران {siteConfig.name}
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-base leading-8 text-muted">
@@ -35,17 +35,19 @@ export default function Hero() {
           مشاهده منو و سفارش
         </a>
 
-        <ul className="mt-10 grid gap-3 sm:grid-cols-3">
+        <ul className="mt-8 grid gap-2">
           {infos.map((i) => (
             <li
               key={i.title}
-              className="rounded-2xl border border-border bg-white/80 p-4 text-sm"
+              className="flex items-center gap-3 rounded-2xl border border-border bg-white/80 p-3 text-start text-sm"
             >
               <div className="text-2xl" aria-hidden>
                 {i.icon}
               </div>
-              <div className="mt-1 font-bold">{i.title}</div>
-              <div className="mt-0.5 text-muted">{i.text}</div>
+              <div>
+                <div className="font-bold">{i.title}</div>
+                <div className="mt-0.5 text-muted">{i.text}</div>
+              </div>
             </li>
           ))}
         </ul>

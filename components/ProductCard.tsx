@@ -12,7 +12,7 @@ export default function ProductCard({ item }: { item: MenuItem }) {
         unavailable ? "opacity-60" : ""
       }`}
     >
-      <div className="relative grid h-28 w-28 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-soft text-5xl sm:h-32 sm:w-32">
+      <div className="relative grid h-28 w-28 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-soft text-5xl">
         {item.image ? (
           <Image
             src={item.image}

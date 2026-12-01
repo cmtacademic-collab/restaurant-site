@@ -18,7 +18,7 @@ export default function QtyStepper({ qty, onChange, label = "" }: Props) {
       <button
         type="button"
         onClick={() => onChange(qty - 1)}
-        className="grid h-9 w-9 place-items-center rounded-full text-lg text-brand transition hover:bg-brand-soft"
+        className="grid h-10 w-10 place-items-center rounded-full text-lg text-brand transition hover:bg-brand-soft"
         aria-label={`کم کردن ${label}`}
       >
         −
@@ -29,7 +29,7 @@ export default function QtyStepper({ qty, onChange, label = "" }: Props) {
       <button
         type="button"
         onClick={() => onChange(qty + 1)}
-        className="grid h-9 w-9 place-items-center rounded-full text-lg text-brand transition hover:bg-brand-soft"
+        className="grid h-10 w-10 place-items-center rounded-full text-lg text-brand transition hover:bg-brand-soft"
         aria-label={`اضافه کردن ${label}`}
       >
         +

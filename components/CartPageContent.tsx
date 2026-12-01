@@ -29,7 +29,7 @@ export default function CartPageContent() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+    <div className="grid gap-6">
       <section className="rounded-2xl border border-border bg-white p-4">
         <div className="flex items-center justify-between">
           <h2 className="font-extrabold">آیتم‌های سفارش</h2>
@@ -50,7 +50,7 @@ export default function CartPageContent() {
         </Link>
       </section>
 
-      <aside className="h-fit space-y-4 rounded-2xl border border-border bg-white p-4 lg:sticky lg:top-24">
+      <aside className="h-fit space-y-4 rounded-2xl border border-border bg-white p-4">
         <h2 className="font-extrabold">خلاصه سفارش</h2>
         <CartSummary />
         {meetsMinOrder ? (

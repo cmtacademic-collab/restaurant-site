@@ -51,7 +51,7 @@ export default function CheckoutForm() {
   const errors = state?.errors ?? {};
 
   return (
-    <form action={formAction} className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+    <form action={formAction} className="grid gap-6">
       <div className="space-y-5 rounded-2xl border border-border bg-white p-5">
         <h2 className="font-extrabold">اطلاعات سفارش</h2>
 
@@ -147,7 +147,7 @@ export default function CheckoutForm() {
         </div>
       </div>
 
-      <aside className="h-fit space-y-4 rounded-2xl border border-border bg-white p-5 lg:sticky lg:top-24">
+      <aside className="h-fit space-y-4 rounded-2xl border border-border bg-white p-5">
         <h2 className="font-extrabold">خلاصه سفارش</h2>
         <ul className="space-y-2 text-sm">
           {order.items.map((i) => (

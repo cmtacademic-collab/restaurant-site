@@ -13,6 +13,10 @@
   --border: #e8e8ea;
   --surface: #f7f7f8;
 
+  /* پس‌زمینه دو طرف اپ (روی صفحه‌های عریض) و عرض ستون اپ */
+  --page: #eceef1;
+  --app-width: 480px;
+
   --brand: #d6402b;
   --brand-dark: #b4301d;
   --brand-soft: #fdeeea;
@@ -37,7 +41,21 @@ html {
 }
 
 body {
-  background: var(--background);
+  background: var(--page);
   color: var(--foreground);
   font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ستون اپ: عرض ثابت و وسط‌چین، با سایه ملایم دو طرف روی صفحه عریض */
+.app-shell {
+  max-width: var(--app-width);
+  box-shadow: 0 0 40px rgb(0 0 0 / 0.06);
+}
+
+/* لایه‌های ثابت (نوار سبد و کشوی سبد) هم‌عرض ستون اپ */
+.app-fixed {
+  width: 100%;
+  max-width: var(--app-width);
+  margin-inline: auto;
 }
