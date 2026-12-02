@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useMenu } from "@/lib/menu-context";
 import ProductCard from "./ProductCard";
 
@@ -9,6 +10,44 @@ export default function MenuSection() {
   // دسته‌های خالی به مشتری نشان داده نمی‌شوند
   const menu = categories.filter((c) => c.items.length > 0);
 
+  const [active, setActive] = useState<string | null>(null);
+  const navRef = useRef<HTMLDivElement>(null);
+
+  // دسته‌ای که الان در صفحه دیده می‌شود در نوار بالا پررنگ می‌شود
+  useEffect(() => {
+    if (menu.length === 0) return;
+    const visible = new Map<string, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const id = e.target.getAttribute("data-cat") ?? "";
+          if (e.isIntersecting) visible.set(id, e.boundingClientRect.top);
+          else visible.delete(id);
+        }
+        if (visible.size > 0) {
+          const top = [...visible.entries()].sort((a, b) => a[1] - b[1])[0][0];
+          setActive(top);
+        }
+      },
+      // ناحیهٔ بالای صفحه (زیر هدر و نوار دسته‌ها) را مبنا می‌گیریم
+      { rootMargin: "-130px 0px -65% 0px" },
+    );
+    document
+      .querySelectorAll<HTMLElement>("[data-cat]")
+      .forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [menu.length]);
+
+  // چیپ فعال را داخل نوار افقی در دید نگه می‌دارد (بدون اسکرول کل صفحه)
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav || !active) return;
+    const chip = nav.querySelector<HTMLElement>(`[data-chip="${active}"]`);
+    if (!chip) return;
+    const target = chip.offsetLeft - nav.clientWidth / 2 + chip.clientWidth / 2;
+    nav.scrollTo({ left: target, behavior: "smooth" });
+  }, [active]);
+
   return (
     <section id="menu" className="scroll-mt-20">
       {/* نوار دسته‌بندی؛ هنگام اسکرول بالای صفحه می‌چسبد */}
@@ -16,24 +55,41 @@ export default function MenuSection() {
         aria-label="دسته‌بندی منو"
         className="sticky top-16 z-20 border-b border-border bg-white/95 backdrop-blur"
       >
-        <div className="flex gap-2 overflow-x-auto px-4 py-3">
-          {menu.map((cat) => (
-            <a
-              key={cat.id}
-              href={`#cat-${cat.id}`}
-              className="shrink-0 rounded-full border border-border px-4 py-1.5 text-sm font-medium transition hover:border-brand hover:text-brand"
-            >
-              {cat.title}
-            </a>
-          ))}
+        <div ref={navRef} className="flex gap-2 overflow-x-auto px-4 py-3">
+          {menu.map((cat) => {
+            const on = active === cat.id;
+            return (
+              <a
+                key={cat.id}
+                href={`#cat-${cat.id}`}
+                data-chip={cat.id}
+                aria-current={on ? "true" : undefined}
+                className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition ${
+                  on
+                    ? "border-brand bg-brand text-on-brand"
+                    : "border-border bg-white text-foreground"
+                }`}
+              >
+                {cat.title}
+              </a>
+            );
+          })}
         </div>
       </nav>
 
-      <div className="space-y-10 px-4 py-8">
+      <div className="space-y-9 px-4 pb-10 pt-6">
         {menu.map((cat) => (
-          <div key={cat.id} id={`cat-${cat.id}`} className="scroll-mt-36">
-            <h2 className="mb-4 text-xl font-extrabold">{cat.title}</h2>
-            <div className="grid gap-4">
+          <div
+            key={cat.id}
+            id={`cat-${cat.id}`}
+            data-cat={cat.id}
+            className="scroll-mt-36"
+          >
+            <div className="mb-3 flex items-center gap-2">
+              <span aria-hidden className="h-5 w-1.5 rounded-full bg-brand" />
+              <h2 className="text-xl font-extrabold">{cat.title}</h2>
+            </div>
+            <div className="grid gap-3">
               {cat.items.map((item) => (
                 <ProductCard key={item.id} item={item} />
               ))}

@@ -22,7 +22,7 @@ export default function AddToCart({ item }: { item: MenuItem }) {
       <button
         type="button"
         onClick={() => add(item.id)}
-        className="rounded-full bg-brand px-5 py-2 text-sm font-semibold text-on-brand transition hover:bg-brand-dark active:scale-95"
+        className="rounded-full bg-brand px-5 py-2 text-sm font-bold text-on-brand shadow-sm transition active:scale-95"
       >
         افزودن
       </button>
