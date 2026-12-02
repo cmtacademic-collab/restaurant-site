@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { siteConfig } from "@/config/site";
+import { findItemsFresh } from "@/lib/menu-db";
 import { createOrder } from "@/lib/orders";
 import { computeOrder, type OrderType, type RawLine } from "@/lib/pricing";
 import { normalizePhone } from "@/lib/validation";
@@ -49,7 +50,10 @@ export async function placeOrder(
   if (note.length > 300) errors.note = "توضیحات حداکثر ۳۰۰ کاراکتر باشد.";
   if (Object.keys(errors).length > 0) return { errors };
 
-  const order = computeOrder(parseCart(formData.get("cart")), type);
+  // قیمت و موجودی همیشه از دیتابیس خوانده می‌شود، نه از چیزی که مرورگر فرستاده
+  const cart = parseCart(formData.get("cart"));
+  const fresh = await findItemsFresh(cart.map((l) => l.id));
+  const order = computeOrder(cart, type, (id) => fresh.get(id));
   if (order.items.length === 0) {
     return { message: "سبد خرید خالی است یا آیتم‌های آن دیگر موجود نیستند." };
   }
@@ -57,6 +61,13 @@ export async function placeOrder(
     return {
       message:
         "بعضی از آیتم‌های سبد دیگر موجود نیستند. سبد را بررسی و دوباره تلاش کنید.",
+    };
+  }
+  const expected = Number(formData.get("expected"));
+  if (Number.isFinite(expected) && expected > 0 && expected !== order.total) {
+    return {
+      message:
+        "قیمت یا هزینهٔ ارسال تغییر کرده است. صفحه را دوباره بارگذاری کنید و سبد را بررسی کنید.",
     };
   }
   if (!order.meetsMinOrder) {

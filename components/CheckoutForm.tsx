@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
-import { placeOrder, type CheckoutState } from "@/app/checkout/actions";
+import { placeOrder, type CheckoutState } from "@/app/(site)/checkout/actions";
 import { siteConfig } from "@/config/site";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { ORDER_TYPE_LABELS } from "@/lib/order-meta";
 import { computeOrder, type OrderType } from "@/lib/pricing";
+import { useMenu } from "@/lib/menu-context";
 import { useCart } from "@/lib/use-cart";
 
 const inputClass =
@@ -14,6 +15,7 @@ const inputClass =
 
 export default function CheckoutForm() {
   const { items: cartItems } = useCart();
+  const { findItem } = useMenu();
   const [state, formAction, pending] = useActionState<CheckoutState, FormData>(
     placeOrder,
     null,
@@ -29,7 +31,7 @@ export default function CheckoutForm() {
     () => cartItems.map((i) => ({ id: i.id, qty: i.qty })),
     [cartItems],
   );
-  const order = useMemo(() => computeOrder(lines, type), [lines, type]);
+  const order = useMemo(() => computeOrder(lines, type, findItem), [lines, type, findItem]);
 
   if (cartItems.length === 0) {
     return (
@@ -40,6 +42,7 @@ export default function CheckoutForm() {
         <p className="mt-4 text-lg font-bold">سبد خرید شما خالی است</p>
         <Link
           href="/#menu"
+          prefetch={false}
           className="mt-6 inline-block rounded-full bg-brand px-7 py-3 text-sm font-bold text-on-brand hover:bg-brand-dark"
         >
           مشاهده منو
@@ -56,6 +59,8 @@ export default function CheckoutForm() {
         <h2 className="font-extrabold">اطلاعات سفارش</h2>
 
         <input type="hidden" name="cart" value={JSON.stringify(lines)} />
+        {/* مبلغی که مشتری دیده؛ اگر قیمت‌ها وسط کار عوض شده باشند، سرور متوجه می‌شود */}
+        <input type="hidden" name="expected" value={order.total} />
         {/* فیلد مخفی ضد ربات */}
         <div aria-hidden className="hidden">
           <input name="website" tabIndex={-1} autoComplete="off" />

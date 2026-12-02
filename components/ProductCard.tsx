@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { MenuItem } from "@/data/menu";
+import type { MenuItem } from "@/lib/menu-types";
 import { formatPrice } from "@/lib/format";
 import AddToCart from "./AddToCart";
 

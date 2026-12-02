@@ -1,0 +1,124 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { changeStatusAction } from "../actions";
+import AutoRefresh from "@/components/admin/AutoRefresh";
+import OrderActions from "@/components/admin/OrderActions";
+import SubmitButton from "@/components/admin/SubmitButton";
+import { requireAdmin } from "@/lib/admin-auth";
+import { formatDateTime, formatNumber, formatPrice } from "@/lib/format";
+import {
+  ADMIN_STATUS_LABELS,
+  ORDER_STATUSES,
+  ORDER_TYPE_LABELS,
+  PAYMENT_LABELS,
+  STATUS_COLORS,
+} from "@/lib/order-meta";
+import { getAdminOrder } from "@/lib/orders";
+
+export default async function AdminOrderPage({ params }: PageProps<"/admin/orders/[id]">) {
+  await requireAdmin();
+  const { id } = await params;
+  const order = await getAdminOrder(Number(id));
+  if (!order) notFound();
+
+  return (
+    <div className="space-y-4">
+      <AutoRefresh seconds={30} />
+      <Link href="/admin" className="inline-block text-sm font-semibold text-brand">
+        ← بازگشت به سفارش‌ها
+      </Link>
+
+      <section className="rounded-2xl border border-border bg-white p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <div className="text-2xl font-extrabold tracking-wide" dir="ltr">
+              {order.code}
+            </div>
+            <div className="mt-0.5 text-xs text-muted">{formatDateTime(order.createdAt)}</div>
+          </div>
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-bold ${STATUS_COLORS[order.status] ?? "bg-surface"}`}
+          >
+            {ADMIN_STATUS_LABELS[order.status] ?? order.status}
+          </span>
+        </div>
+        <div className="mt-4">
+          <OrderActions id={order.id} status={order.status} type={order.type} />
+        </div>
+      </section>
+
+      <section className="space-y-3 rounded-2xl border border-border bg-white p-4 text-sm">
+        <Row label="نام" value={order.customerName} />
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-muted">موبایل</span>
+          <a href={`tel:${order.customerPhone}`} dir="ltr" className="font-semibold text-brand">
+            {order.customerPhone}
+          </a>
+        </div>
+        <Row label="نحوه دریافت" value={ORDER_TYPE_LABELS[order.type] ?? order.type} />
+        {order.address && <Row label="آدرس" value={order.address} />}
+        {order.note && <Row label="توضیحات" value={order.note} />}
+        <Row label="روش پرداخت" value={PAYMENT_LABELS[order.paymentMethod] ?? order.paymentMethod} />
+      </section>
+
+      <section className="rounded-2xl border border-border bg-white p-4">
+        <h2 className="mb-2 font-extrabold">آیتم‌ها</h2>
+        <ul className="divide-y divide-border text-sm">
+          {order.items.map((i) => (
+            <li key={i.itemId} className="flex justify-between gap-3 py-2.5">
+              <span>
+                {i.name} <span className="text-muted">× {formatNumber(i.qty)}</span>
+              </span>
+              <span className="shrink-0 font-semibold">{formatPrice(i.price * i.qty)}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-2 space-y-2 border-t border-border pt-3 text-sm">
+          <Row label="جمع سفارش" value={formatPrice(order.subtotal)} />
+          <Row
+            label="هزینه ارسال"
+            value={order.deliveryFee === 0 ? "رایگان" : formatPrice(order.deliveryFee)}
+          />
+          <div className="flex justify-between border-t border-border pt-3 text-base font-extrabold">
+            <span>مبلغ کل</span>
+            <span>{formatPrice(order.total)}</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-border bg-white p-4">
+        <h2 className="mb-1 font-extrabold">اصلاح وضعیت</h2>
+        <p className="mb-3 text-xs leading-6 text-muted">
+          اگر وضعیتی را اشتباه زده‌ای، اینجا مستقیم وضعیت درست را انتخاب کن.
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          {ORDER_STATUSES.map((s) => (
+            <form key={s} action={changeStatusAction}>
+              <input type="hidden" name="id" value={order.id} />
+              <input type="hidden" name="status" value={s} />
+              <SubmitButton
+                className={`w-full border ${
+                  order.status === s
+                    ? "border-brand bg-brand-soft text-brand"
+                    : "border-border bg-white text-foreground"
+                }`}
+                confirm={s === "cancelled" && order.status !== s ? "این سفارش لغو شود؟" : undefined}
+              >
+                {ADMIN_STATUS_LABELS[s]}
+              </SubmitButton>
+            </form>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between gap-4">
+      <span className="shrink-0 text-muted">{label}</span>
+      <span className="text-left font-semibold">{value}</span>
+    </div>
+  );
+}

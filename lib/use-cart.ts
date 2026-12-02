@@ -1,13 +1,24 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { siteConfig } from "@/config/site";
-import { findItem } from "@/data/menu";
+import { useMenu } from "./menu-context";
 import { cartStore, drawerStore } from "./cart-store";
 
 export function useCart() {
+  const { findItem } = useMenu();
   const lines = useSyncExternalStore(
     cartStore.subscribe,
     cartStore.getSnapshot,
     cartStore.getServerSnapshot,
+  );
+
+  // غذاهایی که در سبد مانده‌اند ولی ناموجود یا از منو حذف شده‌اند
+  const unavailable = useMemo(
+    () =>
+      lines.flatMap((l) => {
+        const item = findItem(l.id);
+        return !item || item.available === false ? [{ id: l.id, name: item?.name }] : [];
+      }),
+    [lines, findItem],
   );
 
   const summary = useMemo(() => {
@@ -30,10 +41,11 @@ export function useCart() {
       meetsMinOrder: subtotal >= siteConfig.minOrder,
       amountToFreeDelivery: Math.max(0, siteConfig.freeDeliveryOver - subtotal),
     };
-  }, [lines]);
+  }, [lines, findItem]);
 
   return {
     ...summary,
+    unavailable,
     add: cartStore.add,
     setQty: cartStore.setQty,
     remove: cartStore.remove,

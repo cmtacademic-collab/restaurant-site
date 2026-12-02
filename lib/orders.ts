@@ -140,3 +140,110 @@ export async function getOrderByToken(token: string): Promise<StoredOrder | null
     })),
   };
 }
+
+// ---------- پنل ادمین ----------
+
+export type AdminOrder = StoredOrder & {
+  id: number;
+  token: string;
+  itemCount: number;
+};
+
+export type OrderFilter = "active" | "done" | "cancelled" | "all";
+
+const FILTER_SQL: Record<OrderFilter, string> = {
+  active: "WHERE status IN ('new', 'preparing', 'on_the_way')",
+  done: "WHERE status = 'done'",
+  cancelled: "WHERE status = 'cancelled'",
+  all: "",
+};
+
+function mapOrder(o: Record<string, unknown>, items: AdminOrder["items"]): AdminOrder {
+  return {
+    id: Number(o.id),
+    token: String(o.token),
+    code: String(o.code),
+    customerName: String(o.customer_name),
+    customerPhone: String(o.customer_phone),
+    type: String(o.type),
+    address: o.address === null ? null : String(o.address),
+    note: o.note === null ? null : String(o.note),
+    subtotal: Number(o.subtotal),
+    deliveryFee: Number(o.delivery_fee),
+    total: Number(o.total),
+    paymentMethod: String(o.payment_method),
+    status: String(o.status),
+    createdAt: String(o.created_at),
+    items,
+    itemCount: items.reduce((s, i) => s + i.qty, 0),
+  };
+}
+
+export async function listAdminOrders(filter: OrderFilter, limit = 100): Promise<AdminOrder[]> {
+  const c = await db();
+  // فعال‌ها قدیمی‌ترین اول (اولویت با سفارشی است که بیشتر منتظر مانده)، بقیه جدیدترین اول
+  const order = filter === "active" ? "ORDER BY id ASC" : "ORDER BY id DESC";
+  const res = await c.execute({
+    sql: `SELECT * FROM orders ${FILTER_SQL[filter]} ${order} LIMIT ?`,
+    args: [limit],
+  });
+  if (res.rows.length === 0) return [];
+
+  const ids = res.rows.map((o) => Number(o.id));
+  const itemsRes = await c.execute({
+    sql: `SELECT order_id, item_id, name, price, qty FROM order_items
+          WHERE order_id IN (${ids.map(() => "?").join(",")}) ORDER BY id`,
+    args: ids,
+  });
+  const byOrder = new Map<number, AdminOrder["items"]>();
+  for (const r of itemsRes.rows) {
+    const list = byOrder.get(Number(r.order_id)) ?? [];
+    list.push({
+      itemId: String(r.item_id),
+      name: String(r.name),
+      price: Number(r.price),
+      qty: Number(r.qty),
+    });
+    byOrder.set(Number(r.order_id), list);
+  }
+  return res.rows.map((o) => mapOrder(o, byOrder.get(Number(o.id)) ?? []));
+}
+
+export async function getAdminOrder(id: number): Promise<AdminOrder | null> {
+  if (!Number.isInteger(id) || id < 1) return null;
+  const c = await db();
+  const res = await c.execute({ sql: "SELECT * FROM orders WHERE id = ?", args: [id] });
+  if (res.rows.length === 0) return null;
+  const items = await c.execute({
+    sql: "SELECT item_id, name, price, qty FROM order_items WHERE order_id = ? ORDER BY id",
+    args: [id],
+  });
+  return mapOrder(
+    res.rows[0],
+    items.rows.map((r) => ({
+      itemId: String(r.item_id),
+      name: String(r.name),
+      price: Number(r.price),
+      qty: Number(r.qty),
+    })),
+  );
+}
+
+export async function getOrderCounts(): Promise<Record<OrderFilter, number>> {
+  const c = await db();
+  const res = await c.execute("SELECT status, COUNT(*) AS n FROM orders GROUP BY status");
+  const by: Record<string, number> = {};
+  for (const r of res.rows) by[String(r.status)] = Number(r.n);
+  const sum = Object.values(by).reduce((a, b) => a + b, 0);
+  return {
+    active: (by.new ?? 0) + (by.preparing ?? 0) + (by.on_the_way ?? 0),
+    done: by.done ?? 0,
+    cancelled: by.cancelled ?? 0,
+    all: sum,
+  };
+}
+
+export async function setOrderStatus(id: number, status: string): Promise<void> {
+  const c = await db();
+  await c.execute({ sql: "UPDATE orders SET status = ? WHERE id = ?", args: [status, id] });
+}

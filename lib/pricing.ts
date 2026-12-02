@@ -1,10 +1,11 @@
 // محاسبه قیمت سفارش. هم در مرورگر (نمایش) و هم در سرور (ثبت نهایی) استفاده می‌شود.
-// سرور همیشه قیمت‌ها را خودش از data/menu.ts می‌خواند و به قیمتی که مرورگر می‌فرستد اعتماد نمی‌کند.
+// سرور همیشه قیمت‌ها را خودش از دیتابیس می‌خواند و به قیمتی که مرورگر می‌فرستد اعتماد نمی‌کند.
 
 import { siteConfig } from "@/config/site";
-import { findItem } from "@/data/menu";
+import type { MenuItem } from "@/lib/menu-types";
 
 export type OrderType = "delivery" | "pickup";
+export type ItemLookup = (id: string) => MenuItem | undefined;
 export type RawLine = { id: string; qty: number };
 
 export type PricedItem = {
@@ -14,7 +15,11 @@ export type PricedItem = {
   qty: number;
 };
 
-export function computeOrder(lines: RawLine[], type: OrderType) {
+export function computeOrder(
+  lines: RawLine[],
+  type: OrderType,
+  findItem: ItemLookup,
+) {
   const items: PricedItem[] = lines.flatMap((l) => {
     const item = findItem(l.id);
     const validQty = Number.isInteger(l.qty) && l.qty >= 1 && l.qty <= 50;

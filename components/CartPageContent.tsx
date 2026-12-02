@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCart } from "@/lib/use-cart";
 import CartLines from "./CartLines";
 import CartSummary from "./CartSummary";
+import UnavailableNotice from "./UnavailableNotice";
 
 export default function CartPageContent() {
   const { count, clear, meetsMinOrder } = useCart();
@@ -18,8 +19,12 @@ export default function CartPageContent() {
         <p className="mt-1 text-sm text-muted">
           از منو غذای مورد علاقه‌تان را انتخاب کنید.
         </p>
+        <div className="text-start">
+          <UnavailableNotice />
+        </div>
         <Link
           href="/#menu"
+          prefetch={false}
           className="mt-6 inline-block rounded-full bg-brand px-7 py-3 text-sm font-bold text-on-brand hover:bg-brand-dark"
         >
           مشاهده منو
@@ -44,6 +49,7 @@ export default function CartPageContent() {
         <CartLines />
         <Link
           href="/#menu"
+          prefetch={false}
           className="mt-2 inline-block text-sm font-semibold text-brand"
         >
           + افزودن غذای بیشتر

@@ -7,7 +7,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-30 h-16 border-b border-border bg-white">
       <div className="flex h-full items-center justify-between px-4">
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/" prefetch={false} className="flex items-center gap-2">
           {siteConfig.logo ? (
             <Image
               src={siteConfig.logo}

@@ -3,6 +3,7 @@
 
 import { createClient, type Client } from "@libsql/client";
 import { mkdirSync } from "node:fs";
+import { menu as seedMenu } from "@/data/menu";
 
 let client: Client | null = null;
 let ready: Promise<void> | null = null;
@@ -51,14 +52,69 @@ const SCHEMA = [
     price INTEGER NOT NULL,
     qty INTEGER NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS categories (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    sort INTEGER NOT NULL DEFAULT 0
+  )`,
+  `CREATE TABLE IF NOT EXISTS menu_items (
+    id TEXT PRIMARY KEY,
+    category_id TEXT NOT NULL REFERENCES categories(id),
+    name TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    price INTEGER NOT NULL,
+    emoji TEXT NOT NULL DEFAULT '🍽️',
+    image TEXT,
+    popular INTEGER NOT NULL DEFAULT 0,
+    available INTEGER NOT NULL DEFAULT 1,
+    sort INTEGER NOT NULL DEFAULT 0
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_menu_items_cat ON menu_items(category_id)`,
   `CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_orders_customer ON orders(customer_id)`,
   `CREATE INDEX IF NOT EXISTS idx_items_order ON order_items(order_id)`,
 ];
 
+// اولین بار که جدول منو خالی است، منوی نمونهٔ data/menu.ts به دیتابیس منتقل می‌شود.
+async function seedMenuIfEmpty(c: Client) {
+  const count = await c.execute("SELECT COUNT(*) AS n FROM categories");
+  if (Number(count.rows[0].n) > 0) return;
+
+  const stmts = seedMenu.flatMap((cat, ci) => [
+    {
+      sql: "INSERT INTO categories (id, title, sort) VALUES (?, ?, ?)",
+      args: [cat.id, cat.title, (ci + 1) * 10],
+    },
+    ...cat.items.map((it, ii) => ({
+      sql: `INSERT INTO menu_items
+        (id, category_id, name, description, price, emoji, image, popular, available, sort)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      args: [
+        it.id,
+        cat.id,
+        it.name,
+        it.description,
+        it.price,
+        it.emoji,
+        it.image ?? null,
+        it.popular ? 1 : 0,
+        it.available === false ? 0 : 1,
+        (ii + 1) * 10,
+      ],
+    })),
+  ]);
+  await c.batch(stmts, "write");
+}
+
 export async function db(): Promise<Client> {
   const c = getClient();
-  ready ??= c.batch(SCHEMA, "write").then(() => undefined);
+  ready ??= c
+    .batch(SCHEMA, "write")
+    .then(() => seedMenuIfEmpty(c))
+    .catch((err) => {
+      ready = null; // اگر خطا شد دفعهٔ بعد دوباره تلاش شود
+      throw err;
+    });
   await ready;
   return c;
 }

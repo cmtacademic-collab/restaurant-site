@@ -1,7 +1,14 @@
-import { menu } from "@/data/menu";
+"use client";
+
+import { useMenu } from "@/lib/menu-context";
 import ProductCard from "./ProductCard";
 
 export default function MenuSection() {
+  // منو یک‌بار در layout از دیتابیس خوانده می‌شود و از طریق context به اینجا می‌رسد
+  const { categories } = useMenu();
+  // دسته‌های خالی به مشتری نشان داده نمی‌شوند
+  const menu = categories.filter((c) => c.items.length > 0);
+
   return (
     <section id="menu" className="scroll-mt-20">
       {/* نوار دسته‌بندی؛ هنگام اسکرول بالای صفحه می‌چسبد */}

@@ -16,3 +16,44 @@ export const ORDER_TYPE_LABELS: Record<string, string> = {
 export const PAYMENT_LABELS: Record<string, string> = {
   cod: "پرداخت در محل",
 };
+
+// ---------- پنل ادمین ----------
+
+export const ORDER_STATUSES = ["new", "preparing", "on_the_way", "done", "cancelled"] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export function isOrderStatus(v: string): v is OrderStatus {
+  return (ORDER_STATUSES as readonly string[]).includes(v);
+}
+
+// برچسب‌ها برای رستوران (کوتاه‌تر و روشن‌تر از متن مشتری)
+export const ADMIN_STATUS_LABELS: Record<string, string> = {
+  new: "جدید",
+  preparing: "در حال آماده‌سازی",
+  on_the_way: "در مسیر",
+  done: "تحویل شد",
+  cancelled: "لغو شد",
+};
+
+export const STATUS_COLORS: Record<string, string> = {
+  new: "bg-brand-soft text-brand",
+  preparing: "bg-amber-100 text-amber-800",
+  on_the_way: "bg-sky-100 text-sky-800",
+  done: "bg-emerald-100 text-emerald-800",
+  cancelled: "bg-surface text-muted",
+};
+
+// قدم بعدیِ سفارش و متن دکمه‌اش. تحویل حضوری مرحلهٔ «در مسیر» ندارد.
+export function nextStep(
+  status: string,
+  type: string,
+): { status: OrderStatus; label: string } | null {
+  if (status === "new") return { status: "preparing", label: "تأیید و شروع آماده‌سازی" };
+  if (status === "preparing") {
+    return type === "pickup"
+      ? { status: "done", label: "تحویل به مشتری شد" }
+      : { status: "on_the_way", label: "تحویل به پیک شد" };
+  }
+  if (status === "on_the_way") return { status: "done", label: "به مشتری رسید" };
+  return null;
+}

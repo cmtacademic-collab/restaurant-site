@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useCart, useCartDrawer } from "@/lib/use-cart";
 import CartLines from "./CartLines";
 import CartSummary from "./CartSummary";
+import UnavailableNotice from "./UnavailableNotice";
 
 // سبد خرید به‌شکل «شیت» از پایین صفحه باز می‌شود (مثل اپ‌های موبایل)
 export default function CartDrawer() {
@@ -68,6 +69,9 @@ export default function CartDrawer() {
                 <p className="mt-1 text-sm text-muted">
                   از منو غذای مورد علاقه‌تان را اضافه کنید.
                 </p>
+                <div className="text-start">
+                  <UnavailableNotice />
+                </div>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}

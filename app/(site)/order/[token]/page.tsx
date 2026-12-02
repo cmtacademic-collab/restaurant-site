@@ -120,7 +120,7 @@ async function OrderDetails({
       </section>
 
       <div className="mt-6 text-center">
-        <Link href="/" className="text-sm font-semibold text-brand">
+        <Link href="/" prefetch={false} className="text-sm font-semibold text-brand">
           بازگشت به صفحه اصلی
         </Link>
       </div>

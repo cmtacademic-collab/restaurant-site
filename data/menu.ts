@@ -1,26 +1,11 @@
 // ============================================================
-// منوی رستوران (داده‌های نمونه). بعداً از دیتابیس و پنل ادمین می‌آید.
-// برای تغییر: هر دسته یا غذا را ویرایش، اضافه یا حذف کنید.
+// منوی اولیهٔ رستوران (فقط یک بار، وقتی دیتابیس خالی است، به دیتابیس منتقل می‌شود).
+// بعد از آن منو را از پنل ادمین (/admin/menu) مدیریت کنید؛ تغییر این فایل دیگر اثری ندارد.
 // قیمت‌ها به تومان. اگر عکس دارید فایل را در public/menu بگذارید
 // و در فیلد image مثلاً "/menu/koobideh.jpg" بنویسید.
 // ============================================================
 
-export type MenuItem = {
-  id: string; // یکتا و بدون فاصله
-  name: string;
-  description: string;
-  price: number;
-  emoji: string; // تا وقتی عکس نیست نمایش داده می‌شود
-  image?: string;
-  popular?: boolean;
-  available?: boolean; // false یعنی «ناموجود»
-};
-
-export type MenuCategory = {
-  id: string;
-  title: string;
-  items: MenuItem[];
-};
+import type { MenuCategory } from "@/lib/menu-types";
 
 export const menu: MenuCategory[] = [
   {
@@ -178,11 +163,3 @@ export const menu: MenuCategory[] = [
     ],
   },
 ];
-
-// ---------- توابع کمکی (دست نزنید) ----------
-
-const allItems = menu.flatMap((c) => c.items);
-
-export function findItem(id: string): MenuItem | undefined {
-  return allItems.find((i) => i.id === id);
-}

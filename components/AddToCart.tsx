@@ -1,6 +1,6 @@
 "use client";
 
-import type { MenuItem } from "@/data/menu";
+import type { MenuItem } from "@/lib/menu-types";
 import { useCart } from "@/lib/use-cart";
 import QtyStepper from "./QtyStepper";
 
