@@ -36,6 +36,18 @@
   --font-sans: "Vazirmatn", Tahoma, system-ui, sans-serif;
 }
 
+/* خط نستعلیق (فقط برای نام رستوران در جستجو) و رنگ طلایی */
+.font-nastaliq {
+  font-family: "Noto Nastaliq Urdu", "Vazirmatn", serif;
+  font-weight: 700;
+}
+.text-gold {
+  background: linear-gradient(180deg, #f0c85a 0%, #b8801a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 html {
   scroll-behavior: smooth;
 }

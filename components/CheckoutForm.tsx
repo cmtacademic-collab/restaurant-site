@@ -6,9 +6,9 @@ import { placeOrder, type CheckoutState } from "@/app/(site)/checkout/actions";
 import { siteConfig } from "@/config/site";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { ORDER_TYPE_LABELS } from "@/lib/order-meta";
-import { computeOrder, type OrderType } from "@/lib/pricing";
+import { computeOrder } from "@/lib/pricing";
 import { useMenu } from "@/lib/menu-context";
-import { useCart } from "@/lib/use-cart";
+import { useCart, useOrderMode } from "@/lib/use-cart";
 
 const inputClass =
   "w-full rounded-xl border border-border bg-white px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-soft";
@@ -23,7 +23,8 @@ export default function CheckoutForm() {
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [type, setType] = useState<OrderType>("delivery");
+  // نحوهٔ دریافت از انتخاب صفحهٔ اصلی/سبد می‌آید و همین‌جا هم قابل تغییر است
+  const { mode: type, setMode: setType } = useOrderMode();
   const [address, setAddress] = useState("");
   const [note, setNote] = useState("");
 

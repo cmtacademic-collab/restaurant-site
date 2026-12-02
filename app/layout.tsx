@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "vazirmatn/Vazirmatn-font-face.css";
+import "@fontsource/noto-nastaliq-urdu/arabic-700.css";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
 

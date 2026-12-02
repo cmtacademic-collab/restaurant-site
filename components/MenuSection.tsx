@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMenu } from "@/lib/menu-context";
+import { matchesQuery } from "@/lib/search";
+import MenuSearch from "./MenuSearch";
 import ProductCard from "./ProductCard";
 
 export default function MenuSection() {
@@ -10,12 +12,20 @@ export default function MenuSection() {
   // دسته‌های خالی به مشتری نشان داده نمی‌شوند
   const menu = categories.filter((c) => c.items.length > 0);
 
+  const [query, setQuery] = useState("");
+  const searching = query.trim() !== "";
+  const results = searching
+    ? menu.flatMap((c) =>
+        c.items.filter((i) => matchesQuery(`${i.name} ${i.description}`, query)),
+      )
+    : [];
+
   const [active, setActive] = useState<string | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
 
   // دسته‌ای که الان در صفحه دیده می‌شود در نوار بالا پررنگ می‌شود
   useEffect(() => {
-    if (menu.length === 0) return;
+    if (menu.length === 0 || searching) return;
     const visible = new Map<string, number>();
     const observer = new IntersectionObserver(
       (entries) => {
@@ -36,7 +46,7 @@ export default function MenuSection() {
       .querySelectorAll<HTMLElement>("[data-cat]")
       .forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [menu.length]);
+  }, [menu.length, searching]);
 
   // چیپ فعال را داخل نوار افقی در دید نگه می‌دارد (بدون اسکرول کل صفحه)
   useEffect(() => {
@@ -50,7 +60,28 @@ export default function MenuSection() {
 
   return (
     <section id="menu" className="scroll-mt-20">
+      <div className="px-4 pb-3 pt-5">
+        <MenuSearch value={query} onChange={setQuery} />
+      </div>
+
+      {searching && (
+        <div className="px-4 pb-10 pt-2">
+          <p className="mb-3 text-sm text-muted">
+            {results.length > 0
+              ? `${results.length.toLocaleString("fa-IR")} نتیجه`
+              : "غذایی با این نام پیدا نشد."}
+          </p>
+          <div className="grid gap-3">
+            {results.map((item) => (
+              <ProductCard key={item.id} item={item} />
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* نوار دسته‌بندی؛ هنگام اسکرول بالای صفحه می‌چسبد */}
+      {!searching && (
+      <>
       <nav
         aria-label="دسته‌بندی منو"
         className="sticky top-16 z-20 border-b border-border bg-white/95 backdrop-blur"
@@ -97,6 +128,8 @@ export default function MenuSection() {
           </div>
         ))}
       </div>
+      </>
+      )}
     </section>
   );
 }

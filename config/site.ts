@@ -26,6 +26,7 @@ export const siteConfig = {
   freeDeliveryOver: 500000,
   minOrder: 150000,
   deliveryTime: "۴۵ تا ۶۰ دقیقه",
+  pickupTime: "۲۰ تا ۳۰ دقیقه", // زمان آماده‌سازی برای تحویل حضوری
 };
 
 export type SiteConfig = typeof siteConfig;

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCart } from "@/lib/use-cart";
 import CartLines from "./CartLines";
+import CartSuggestions from "./CartSuggestions";
+import DeliveryModeToggle from "./DeliveryModeToggle";
 import CartSummary from "./CartSummary";
 import UnavailableNotice from "./UnavailableNotice";
 
@@ -34,7 +36,7 @@ export default function CartPageContent() {
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <section className="rounded-2xl border border-border bg-white p-4">
         <div className="flex items-center justify-between">
           <h2 className="font-extrabold">آیتم‌های سفارش</h2>
@@ -56,8 +58,12 @@ export default function CartPageContent() {
         </Link>
       </section>
 
+      <CartSuggestions />
+
       <aside className="h-fit space-y-4 rounded-2xl border border-border bg-white p-4">
-        <h2 className="font-extrabold">خلاصه سفارش</h2>
+        <h2 className="font-extrabold">نحوه دریافت</h2>
+        <DeliveryModeToggle />
+        <h2 className="border-t border-border pt-4 font-extrabold">خلاصه سفارش</h2>
         <CartSummary />
         {meetsMinOrder ? (
           <Link
