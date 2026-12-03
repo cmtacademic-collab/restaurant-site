@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import CartDrawer from "@/components/CartDrawer";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import MobileCartBar from "@/components/MobileCartBar";
+import BottomTabBar from "@/components/BottomTabBar";
 import { MenuProvider } from "@/lib/menu-context";
 import { getMenu } from "@/lib/menu-db";
 
@@ -18,7 +18,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <CartDrawer />
         <Suspense fallback={null}>
-          <MobileCartBar />
+          <BottomTabBar />
         </Suspense>
       </MenuProvider>
     </Suspense>

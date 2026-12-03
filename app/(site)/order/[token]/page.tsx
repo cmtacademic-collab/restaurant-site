@@ -7,6 +7,7 @@ import CheckoutSteps from "@/components/CheckoutSteps";
 import ClearCartOnMount from "@/components/ClearCartOnMount";
 import CopyCode from "@/components/CopyCode";
 import OrderTimeline from "@/components/OrderTimeline";
+import RememberOrder from "@/components/RememberOrder";
 import { siteConfig } from "@/config/site";
 import { formatNumber, formatPrice } from "@/lib/format";
 import {
@@ -64,6 +65,7 @@ async function OrderDetails({
     <>
       {justPlaced && <ClearCartOnMount />}
 
+      <RememberOrder token={token} />
       {isActive && <AutoRefresh seconds={20} />}
 
       <div className="rounded-2xl border border-border bg-white p-5 text-center">
