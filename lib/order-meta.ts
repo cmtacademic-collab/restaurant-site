@@ -8,6 +8,18 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
   cancelled: "لغو شد",
 };
 
+// سفارش‌هایی که هنوز تمام نشده‌اند (صفحهٔ پیگیری مشتری فقط برای این‌ها خودکار تازه می‌شود)
+export const ACTIVE_STATUSES = ["new", "preparing", "on_the_way"] as const;
+
+// توضیح وضعیت برای خود مشتری (زیر مرحلهٔ فعلی در صفحهٔ پیگیری)
+export const CUSTOMER_STATUS_LABELS: Record<string, string> = {
+  new: "در انتظار تأیید رستوران",
+  preparing: "غذای شما در حال آماده شدن است",
+  on_the_way: "پیک سفارش شما را آورده و در مسیر است",
+  done: "نوش جان!",
+  cancelled: "این سفارش لغو شد",
+};
+
 export const ORDER_TYPE_LABELS: Record<string, string> = {
   delivery: "ارسال با پیک",
   pickup: "تحویل حضوری",

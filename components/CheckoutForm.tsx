@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
 import { placeOrder, type CheckoutState } from "@/app/(site)/checkout/actions";
 import { siteConfig } from "@/config/site";
 import { formatNumber, formatPrice } from "@/lib/format";
@@ -10,8 +10,9 @@ import { computeOrder } from "@/lib/pricing";
 import { useMenu } from "@/lib/menu-context";
 import { useCart, useOrderMode } from "@/lib/use-cart";
 
+// متن ۱۶ پیکسل: جلوی بزرگ‌نمایی خودکار صفحه در iPhone هنگام تایپ را می‌گیرد
 const inputClass =
-  "w-full rounded-xl border border-border bg-white px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-soft";
+  "w-full min-h-12 rounded-xl border bg-white px-4 py-3 text-base outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-soft";
 
 export default function CheckoutForm() {
   const { items: cartItems } = useCart();
@@ -34,6 +35,13 @@ export default function CheckoutForm() {
   );
   const order = useMemo(() => computeOrder(lines, type, findItem), [lines, type, findItem]);
 
+  // بعد از خطای اعتبارسنجی، اولین فیلد اشتباه را نشان بده
+  useEffect(() => {
+    if (state?.errors && Object.keys(state.errors).length > 0) {
+      document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    }
+  }, [state]);
+
   if (cartItems.length === 0) {
     return (
       <div className="rounded-2xl border border-border bg-white px-6 py-16 text-center">
@@ -55,107 +63,129 @@ export default function CheckoutForm() {
   const errors = state?.errors ?? {};
 
   return (
-    <form action={formAction} className="grid gap-6">
-      <div className="space-y-5 rounded-2xl border border-border bg-white p-5">
-        <h2 className="font-extrabold">اطلاعات سفارش</h2>
-
-        <input type="hidden" name="cart" value={JSON.stringify(lines)} />
-        {/* مبلغی که مشتری دیده؛ اگر قیمت‌ها وسط کار عوض شده باشند، سرور متوجه می‌شود */}
-        <input type="hidden" name="expected" value={order.total} />
-        {/* فیلد مخفی ضد ربات */}
-        <div aria-hidden className="hidden">
-          <input name="website" tabIndex={-1} autoComplete="off" />
-        </div>
-
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold">نحوه دریافت</legend>
-          <div className="grid grid-cols-2 gap-3">
-            {(["delivery", "pickup"] as const).map((t) => (
-              <label
-                key={t}
-                className={`cursor-pointer rounded-xl border px-4 py-3 text-center text-sm font-semibold transition ${
-                  type === t
-                    ? "border-brand bg-brand-soft text-brand"
-                    : "border-border hover:border-brand"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="type"
-                  value={t}
-                  checked={type === t}
-                  onChange={() => setType(t)}
-                  className="sr-only"
-                />
-                {t === "delivery" ? "🛵 " : "🏪 "}
-                {ORDER_TYPE_LABELS[t]}
-              </label>
-            ))}
-          </div>
-          {type === "pickup" && (
-            <p className="mt-2 text-xs leading-6 text-muted">
-              آدرس رستوران: {siteConfig.address}
-            </p>
-          )}
-        </fieldset>
-
-        <Field label="نام و نام خانوادگی" error={errors.name}>
-          <input
-            name="name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            autoComplete="name"
-            className={inputClass}
-          />
-        </Field>
-
-        <Field label="شماره موبایل" error={errors.phone}>
-          <input
-            name="phone"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            inputMode="tel"
-            autoComplete="tel"
-            dir="ltr"
-            placeholder="09123456789"
-            className={`${inputClass} text-right`}
-          />
-        </Field>
-
-        {type === "delivery" && (
-          <Field label="آدرس کامل" error={errors.address}>
-            <textarea
-              name="address"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              rows={3}
-              autoComplete="street-address"
-              placeholder="شهر، خیابان، کوچه، پلاک، واحد"
-              className={inputClass}
-            />
-          </Field>
-        )}
-
-        <Field label="توضیحات (اختیاری)" error={errors.note}>
-          <textarea
-            name="note"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            rows={2}
-            placeholder="مثلاً: بدون پیاز، زنگ نزنید و ..."
-            className={inputClass}
-          />
-        </Field>
-
-        <div className="rounded-xl bg-surface px-4 py-3 text-sm">
-          <span className="font-semibold">روش پرداخت:</span> پرداخت در محل
-          (هنگام تحویل)
-        </div>
+    <form
+      action={formAction}
+      className="grid grid-cols-[minmax(0,1fr)] gap-4"
+    >
+      <input type="hidden" name="cart" value={JSON.stringify(lines)} />
+      {/* مبلغی که مشتری دیده؛ اگر قیمت‌ها وسط کار عوض شده باشند، سرور متوجه می‌شود */}
+      <input type="hidden" name="expected" value={order.total} />
+      {/* فیلد مخفی ضد ربات */}
+      <div aria-hidden className="hidden">
+        <input name="website" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <aside className="h-fit space-y-4 rounded-2xl border border-border bg-white p-5">
-        <h2 className="font-extrabold">خلاصه سفارش</h2>
-        <ul className="space-y-2 text-sm">
+      <Card title="نحوه دریافت" icon="🛵">
+        <div
+          role="radiogroup"
+          aria-label="نحوه دریافت سفارش"
+          className="grid grid-cols-2 gap-1 rounded-full bg-surface p-1"
+        >
+          {(["delivery", "pickup"] as const).map((t) => (
+            <label
+              key={t}
+              className={`cursor-pointer rounded-full px-3 py-2.5 text-center text-sm font-bold transition ${
+                type === t ? "bg-brand text-on-brand shadow-sm" : "text-muted"
+              }`}
+            >
+              <input
+                type="radio"
+                name="type"
+                value={t}
+                checked={type === t}
+                onChange={() => setType(t)}
+                className="sr-only"
+              />
+              {t === "delivery" ? "🛵 " : "🏪 "}
+              {ORDER_TYPE_LABELS[t]}
+            </label>
+          ))}
+        </div>
+        <p className="mt-3 flex items-start gap-2 text-[13px] leading-6 text-muted">
+          <span aria-hidden>{type === "delivery" ? "🕒" : "📍"}</span>
+          {type === "delivery"
+            ? `زمان تحویل: ${siteConfig.deliveryTime}`
+            : `آماده‌سازی ${siteConfig.pickupTime} · آدرس رستوران: ${siteConfig.address}`}
+        </p>
+      </Card>
+
+      <Card title="مشخصات شما" icon="👤">
+        <div className="space-y-4">
+          <Field label="نام و نام خانوادگی" error={errors.name}>
+            <input
+              name="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoComplete="name"
+              aria-invalid={errors.name ? true : undefined}
+              className={`${inputClass} ${errors.name ? "border-brand" : "border-border"}`}
+            />
+          </Field>
+
+          <Field
+            label="شماره موبایل"
+            error={errors.phone}
+            hint="پیک و رستوران برای هماهنگی با همین شماره تماس می‌گیرند."
+          >
+            <input
+              name="phone"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              inputMode="tel"
+              autoComplete="tel"
+              dir="ltr"
+              placeholder="09123456789"
+              aria-invalid={errors.phone ? true : undefined}
+              className={`${inputClass} text-right ${errors.phone ? "border-brand" : "border-border"}`}
+            />
+          </Field>
+
+          {type === "delivery" && (
+            <Field label="آدرس کامل" error={errors.address}>
+              <textarea
+                name="address"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                rows={3}
+                autoComplete="street-address"
+                placeholder="شهر، خیابان، کوچه، پلاک، واحد"
+                aria-invalid={errors.address ? true : undefined}
+                className={`${inputClass} ${errors.address ? "border-brand" : "border-border"}`}
+              />
+            </Field>
+          )}
+
+          <Field label="توضیحات (اختیاری)" error={errors.note}>
+            <textarea
+              name="note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={2}
+              placeholder="مثلاً: بدون پیاز، زنگ نزنید و ..."
+              aria-invalid={errors.note ? true : undefined}
+              className={`${inputClass} ${errors.note ? "border-brand" : "border-border"}`}
+            />
+          </Field>
+        </div>
+      </Card>
+
+      <Card title="روش پرداخت" icon="💵">
+        <div className="flex items-center gap-3 rounded-xl border border-brand bg-brand-soft px-4 py-3">
+          <span
+            aria-hidden
+            className="flex h-5 w-5 items-center justify-center rounded-full bg-brand text-[11px] text-on-brand"
+          >
+            ✓
+          </span>
+          <div className="text-sm leading-6">
+            <p className="font-bold">پرداخت در محل</p>
+            <p className="text-muted">نقد یا کارت‌خوان، هنگام تحویل</p>
+          </div>
+        </div>
+      </Card>
+
+      <Card title="خلاصه سفارش" icon="🧾">
+        <ul className="space-y-2.5 text-sm">
           {order.items.map((i) => (
             <li key={i.id} className="flex justify-between gap-3">
               <span>
@@ -168,64 +198,97 @@ export default function CheckoutForm() {
             </li>
           ))}
         </ul>
-        <div className="space-y-2 border-t border-border pt-3 text-sm">
+        <div className="mt-3 space-y-2 border-t border-border pt-3 text-sm">
           <Row label="جمع سفارش" value={formatPrice(order.subtotal)} />
           <Row
             label="هزینه ارسال"
             value={order.deliveryFee === 0 ? "رایگان" : formatPrice(order.deliveryFee)}
           />
-          <div className="flex justify-between border-t border-border pt-3 text-base font-extrabold">
-            <span>مبلغ قابل پرداخت</span>
-            <span>{formatPrice(order.total)}</span>
-          </div>
         </div>
-
-        {state?.message && (
-          <p
-            role="alert"
-            className="rounded-xl bg-brand-soft px-3 py-2 text-sm leading-6 text-brand"
-          >
-            {state.message}
-          </p>
-        )}
-        {!order.meetsMinOrder && (
-          <p className="rounded-xl bg-surface px-3 py-2 text-xs leading-6 text-muted">
-            حداقل مبلغ سفارش {formatPrice(siteConfig.minOrder)} است.
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={pending || !order.meetsMinOrder}
-          className="w-full rounded-full bg-brand py-3 text-base font-bold text-on-brand transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {pending ? "در حال ثبت سفارش..." : "ثبت نهایی سفارش"}
-        </button>
         <Link
           href="/cart"
-          className="block text-center text-sm text-muted hover:text-brand"
+          className="mt-3 inline-block text-sm font-semibold text-brand"
         >
-          بازگشت به سبد خرید
+          ویرایش سبد خرید
         </Link>
-      </aside>
+      </Card>
+
+      {state?.message && (
+        <p
+          role="alert"
+          className="rounded-xl bg-brand-soft px-4 py-3 text-sm leading-6 text-brand"
+        >
+          {state.message}
+        </p>
+      )}
+
+      {/* نوار ثابت پایین: مبلغ و دکمه ثبت نهایی */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30">
+        <div className="app-fixed pointer-events-auto border-t border-border bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_16px_rgb(0_0_0/0.06)]">
+          {!order.meetsMinOrder && (
+            <p className="mb-2 text-center text-xs leading-6 text-muted">
+              حداقل مبلغ سفارش {formatPrice(siteConfig.minOrder)} است.
+            </p>
+          )}
+          <div className="flex items-center gap-3">
+            <div className="shrink-0 leading-6">
+              <p className="text-xs text-muted">مبلغ قابل پرداخت</p>
+              <p className="text-base font-extrabold">{formatPrice(order.total)}</p>
+            </div>
+            <button
+              type="submit"
+              disabled={pending || !order.meetsMinOrder}
+              className="min-h-12 flex-1 rounded-full bg-brand px-4 text-base font-bold text-on-brand transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {pending ? "در حال ثبت..." : "ثبت نهایی سفارش"}
+            </button>
+          </div>
+        </div>
+      </div>
     </form>
+  );
+}
+
+function Card({
+  title,
+  icon,
+  children,
+}: {
+  title: string;
+  icon: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-2xl border border-border bg-white p-4">
+      <h2 className="mb-3 flex items-center gap-2 font-extrabold">
+        <span aria-hidden>{icon}</span>
+        {title}
+      </h2>
+      {children}
+    </section>
   );
 }
 
 function Field({
   label,
   error,
+  hint,
   children,
 }: {
   label: string;
   error?: string;
+  hint?: string;
   children: React.ReactNode;
 }) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-sm font-semibold">{label}</span>
       {children}
-      {error && <span className="mt-1 block text-xs text-brand">{error}</span>}
+      {error ? (
+        <span className="mt-1.5 block text-xs font-semibold text-brand">{error}</span>
+      ) : (
+        hint && <span className="mt-1.5 block text-xs leading-6 text-muted">{hint}</span>
+      )}
     </label>
   );
 }

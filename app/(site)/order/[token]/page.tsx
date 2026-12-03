@@ -2,10 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import AutoRefresh from "@/components/admin/AutoRefresh";
+import CheckoutSteps from "@/components/CheckoutSteps";
 import ClearCartOnMount from "@/components/ClearCartOnMount";
+import CopyCode from "@/components/CopyCode";
+import OrderTimeline from "@/components/OrderTimeline";
 import { siteConfig } from "@/config/site";
 import { formatNumber, formatPrice } from "@/lib/format";
 import {
+  ACTIVE_STATUSES,
   ORDER_STATUS_LABELS,
   ORDER_TYPE_LABELS,
   PAYMENT_LABELS,
@@ -22,7 +27,9 @@ export default function OrderPage({
   searchParams,
 }: PageProps<"/order/[token]">) {
   return (
-    <div className="w-full px-4 py-6">
+    <div className="w-full px-4 pb-8 pt-5">
+      <CheckoutSteps current={3} />
+      <div className="mt-5" />
       <Suspense
         fallback={
           <div className="h-64 animate-pulse rounded-2xl bg-surface" aria-busy />
@@ -44,6 +51,8 @@ async function OrderDetails({
   if (!order) notFound();
 
   const justPlaced = sp.placed === "1";
+  const cancelled = order.status === "cancelled";
+  const isActive = (ACTIVE_STATUSES as readonly string[]).includes(order.status);
   const phoneMasked = `${order.customerPhone.slice(0, 4)}•••${order.customerPhone.slice(-4)}`;
   const date = new Intl.DateTimeFormat("fa-IR", {
     dateStyle: "medium",
@@ -55,27 +64,55 @@ async function OrderDetails({
     <>
       {justPlaced && <ClearCartOnMount />}
 
-      <div className="rounded-2xl border border-border bg-white p-6 text-center">
+      {isActive && <AutoRefresh seconds={20} />}
+
+      <div className="rounded-2xl border border-border bg-white p-5 text-center">
         <div className="text-5xl" aria-hidden>
-          {justPlaced ? "✅" : "🧾"}
+          {cancelled ? "🚫" : justPlaced ? "✅" : "🧾"}
         </div>
         <h1 className="mt-3 text-xl font-extrabold">
-          {justPlaced ? "سفارش شما ثبت شد" : "وضعیت سفارش"}
+          {cancelled
+            ? "این سفارش لغو شد"
+            : justPlaced
+              ? "سفارش شما ثبت شد"
+              : "وضعیت سفارش"}
         </h1>
         <p className="mt-2 text-sm text-muted">کد پیگیری سفارش</p>
-        <p className="mt-1 text-3xl font-extrabold tracking-wider text-brand" dir="ltr">
-          {order.code}
-        </p>
-        <p className="mt-3 inline-block rounded-full bg-brand-soft px-4 py-1.5 text-sm font-semibold text-brand">
-          {ORDER_STATUS_LABELS[order.status] ?? order.status}
-        </p>
-        {justPlaced && (
-          <p className="mt-4 text-sm leading-7 text-muted">
-            رستوران به‌زودی سفارش را تأیید می‌کند. برای هرگونه سؤال با شماره{" "}
-            <span className="font-semibold text-foreground">{siteConfig.phone}</span>{" "}
-            تماس بگیرید و کد پیگیری را اعلام کنید.
+        <CopyCode code={order.code} />
+        {cancelled ? (
+          <p className="mt-3 inline-block rounded-full bg-surface px-4 py-1.5 text-sm font-semibold text-muted">
+            {ORDER_STATUS_LABELS[order.status] ?? order.status}
+          </p>
+        ) : (
+          <>
+            {isActive && (
+              <p className="mt-3 text-[13px] leading-6 text-muted">
+                {order.type === "pickup" ? "آماده‌سازی" : "زمان تقریبی تحویل"}:{" "}
+                <span className="font-semibold text-foreground">
+                  {order.type === "pickup" ? siteConfig.pickupTime : siteConfig.deliveryTime}
+                </span>
+              </p>
+            )}
+            <div className="mt-5 border-t border-border pt-5">
+              <OrderTimeline status={order.status} type={order.type} />
+            </div>
+          </>
+        )}
+        {justPlaced && !cancelled && (
+          <p className="mt-4 rounded-xl bg-surface px-3 py-2.5 text-[13px] leading-7 text-muted">
+            این صفحه خودش به‌روز می‌شود. لینک آن را نگه دارید تا بعداً هم وضعیت سفارش را ببینید.
           </p>
         )}
+        <a
+          href={`tel:${toLatinDigits(siteConfig.phone)}`}
+          className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full border border-border text-sm font-bold"
+        >
+          <span aria-hidden>📞</span>
+          تماس با رستوران
+          <span className="text-muted" dir="ltr">
+            {siteConfig.phone}
+          </span>
+        </a>
       </div>
 
       <section className="mt-5 space-y-3 rounded-2xl border border-border bg-white p-5 text-sm">
@@ -126,6 +163,10 @@ async function OrderDetails({
       </div>
     </>
   );
+}
+
+function toLatinDigits(s: string): string {
+  return s.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
 }
 
 function Info({
