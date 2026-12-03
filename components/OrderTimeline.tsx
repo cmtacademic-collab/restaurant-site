@@ -16,9 +16,11 @@ const PICKUP_STEPS = [
 export default function OrderTimeline({
   status,
   type,
+  times = {},
 }: {
   status: string;
   type: string;
+  times?: Record<string, string>;
 }) {
   const steps = type === "pickup" ? PICKUP_STEPS : DELIVERY_STEPS;
   const current = steps.findIndex((s) => s.key === status);
@@ -55,6 +57,9 @@ export default function OrderTimeline({
                 }`}
               >
                 {s.label}
+                {reached && times[s.key] && (
+                  <span className="ms-2 text-xs font-normal text-muted">{times[s.key]}</span>
+                )}
               </p>
               {isCurrent && (
                 <p className="text-xs leading-6 text-muted">

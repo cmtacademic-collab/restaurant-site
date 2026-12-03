@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import AdminNav from "@/components/admin/AdminNav";
+import NewOrderAlert from "@/components/admin/NewOrderAlert";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { requireAdmin } from "@/lib/admin-auth";
 import { logoutAction } from "../actions";
@@ -26,6 +27,7 @@ async function Gate({ children }: { children: React.ReactNode }) {
             پنل {siteConfig.name}
           </Link>
           <div className="flex items-center gap-2">
+            <NewOrderAlert />
             <Link href="/" prefetch={false} target="_blank" className="text-xs font-semibold text-muted hover:text-brand">
               مشاهدهٔ سایت
             </Link>
@@ -38,7 +40,7 @@ async function Gate({ children }: { children: React.ReactNode }) {
         </div>
         <AdminNav />
       </header>
-      <div className="px-4 py-4 pb-16">{children}</div>
+      <div className="px-4 py-4 pb-28">{children}</div>
     </>
   );
 }

@@ -69,6 +69,14 @@ const SCHEMA = [
     available INTEGER NOT NULL DEFAULT 1,
     sort INTEGER NOT NULL DEFAULT 0
   )`,
+  // تاریخچهٔ زمان هر تغییر وضعیت سفارش (برای سنجش سرعت آشپزخانه و پیک، و بعداً CRM)
+  `CREATE TABLE IF NOT EXISTS order_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL REFERENCES orders(id),
+    status TEXT NOT NULL,
+    at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_events_order ON order_events(order_id)`,
   `CREATE INDEX IF NOT EXISTS idx_menu_items_cat ON menu_items(category_id)`,
   `CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_orders_customer ON orders(customer_id)`,

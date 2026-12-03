@@ -16,6 +16,8 @@ export type NewOrder = {
   total: number;
 };
 
+export type OrderEvent = { status: string; at: string };
+
 export type StoredOrder = {
   code: string;
   customerName: string;
@@ -30,6 +32,8 @@ export type StoredOrder = {
   status: string;
   createdAt: string;
   items: { itemId: string; name: string; price: number; qty: number }[];
+  // زمان هر تغییر وضعیت (فقط در صفحهٔ سفارش و جزئیات ادمین پر می‌شود؛ در لیست‌ها خالی است)
+  events: OrderEvent[];
 };
 
 // code: کد کوتاه برای گفتن به رستوران (مثلاً H48271)
@@ -81,6 +85,10 @@ export async function createOrder(
         ],
       });
       const orderId = Number(inserted.lastInsertRowid);
+      await tx.execute({
+        sql: "INSERT INTO order_events (order_id, status, at) VALUES (?, 'new', ?)",
+        args: [orderId, now],
+      });
 
       for (const it of order.items) {
         await tx.execute({
@@ -138,7 +146,17 @@ export async function getOrderByToken(token: string): Promise<StoredOrder | null
       price: Number(r.price),
       qty: Number(r.qty),
     })),
+    events: await getEvents(Number(o.id)),
   };
+}
+
+async function getEvents(orderId: number): Promise<OrderEvent[]> {
+  const c = await db();
+  const res = await c.execute({
+    sql: "SELECT status, at FROM order_events WHERE order_id = ? ORDER BY id",
+    args: [orderId],
+  });
+  return res.rows.map((r) => ({ status: String(r.status), at: String(r.at) }));
 }
 
 // ---------- پنل ادمین ----------
@@ -175,6 +193,7 @@ function mapOrder(o: Record<string, unknown>, items: AdminOrder["items"]): Admin
     status: String(o.status),
     createdAt: String(o.created_at),
     items,
+    events: [],
     itemCount: items.reduce((s, i) => s + i.qty, 0),
   };
 }
@@ -218,7 +237,7 @@ export async function getAdminOrder(id: number): Promise<AdminOrder | null> {
     sql: "SELECT item_id, name, price, qty FROM order_items WHERE order_id = ? ORDER BY id",
     args: [id],
   });
-  return mapOrder(
+  const order = mapOrder(
     res.rows[0],
     items.rows.map((r) => ({
       itemId: String(r.item_id),
@@ -227,6 +246,8 @@ export async function getAdminOrder(id: number): Promise<AdminOrder | null> {
       qty: Number(r.qty),
     })),
   );
+  order.events = await getEvents(id);
+  return order;
 }
 
 export async function getOrderCounts(): Promise<Record<OrderFilter, number>> {
@@ -245,5 +266,25 @@ export async function getOrderCounts(): Promise<Record<OrderFilter, number>> {
 
 export async function setOrderStatus(id: number, status: string): Promise<void> {
   const c = await db();
-  await c.execute({ sql: "UPDATE orders SET status = ? WHERE id = ?", args: [status, id] });
+  const cur = await c.execute({ sql: "SELECT status FROM orders WHERE id = ?", args: [id] });
+  if (cur.rows.length === 0 || String(cur.rows[0].status) === status) return;
+  await c.batch(
+    [
+      { sql: "UPDATE orders SET status = ? WHERE id = ?", args: [status, id] },
+      {
+        sql: "INSERT INTO order_events (order_id, status, at) VALUES (?, ?, ?)",
+        args: [id, status, new Date().toISOString()],
+      },
+    ],
+    "write",
+  );
+}
+
+// برای هشدار سفارش جدید در پنل: شمارهٔ آخرین سفارش و تعداد سفارش‌های «جدید» که هنوز تأیید نشده‌اند
+export async function getPollInfo(): Promise<{ newCount: number; lastId: number }> {
+  const c = await db();
+  const res = await c.execute(
+    "SELECT COALESCE(MAX(id), 0) AS last_id, COALESCE(SUM(status = 'new'), 0) AS n FROM orders",
+  );
+  return { newCount: Number(res.rows[0].n), lastId: Number(res.rows[0].last_id) };
 }

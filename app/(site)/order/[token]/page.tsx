@@ -54,6 +54,15 @@ async function OrderDetails({
   const justPlaced = sp.placed === "1";
   const cancelled = order.status === "cancelled";
   const isActive = (ACTIVE_STATUSES as readonly string[]).includes(order.status);
+  // ساعت رسیدن سفارش به هر مرحله (اولین باری که به آن وضعیت رسیده)
+  const timeFmt = new Intl.DateTimeFormat("fa-IR", {
+    timeStyle: "short",
+    timeZone: "Asia/Tehran",
+  });
+  const times: Record<string, string> = {};
+  for (const e of order.events) {
+    if (!(e.status in times)) times[e.status] = timeFmt.format(new Date(e.at));
+  }
   const phoneMasked = `${order.customerPhone.slice(0, 4)}•••${order.customerPhone.slice(-4)}`;
   const date = new Intl.DateTimeFormat("fa-IR", {
     dateStyle: "medium",
@@ -96,7 +105,7 @@ async function OrderDetails({
               </p>
             )}
             <div className="mt-5 border-t border-border pt-5">
-              <OrderTimeline status={order.status} type={order.type} />
+              <OrderTimeline status={order.status} type={order.type} times={times} />
             </div>
           </>
         )}

@@ -87,6 +87,33 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
       </section>
 
       <section className="rounded-2xl border border-border bg-white p-4">
+        <h2 className="mb-3 font-extrabold">تاریخچهٔ وضعیت</h2>
+        {order.events.length === 0 ? (
+          <p className="text-xs leading-6 text-muted">
+            برای این سفارش تاریخچه‌ای ثبت نشده (قبل از اضافه‌شدن این بخش ثبت شده است).
+          </p>
+        ) : (
+          <ol className="space-y-2 text-sm">
+            {order.events.map((e, i) => {
+              const prev = i > 0 ? order.events[i - 1] : null;
+              const mins = prev
+                ? Math.max(0, Math.round((new Date(e.at).getTime() - new Date(prev.at).getTime()) / 60000))
+                : null;
+              return (
+                <li key={`${e.status}-${e.at}`} className="flex items-center justify-between gap-3">
+                  <span className="font-semibold">{ADMIN_STATUS_LABELS[e.status] ?? e.status}</span>
+                  <span className="text-xs text-muted">
+                    {formatDateTime(e.at)}
+                    {mins !== null && ` · ${formatNumber(mins)} دقیقه بعد`}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
+
+      <section className="rounded-2xl border border-border bg-white p-4">
         <h2 className="mb-1 font-extrabold">اصلاح وضعیت</h2>
         <p className="mb-3 text-xs leading-6 text-muted">
           اگر وضعیتی را اشتباه زده‌ای، اینجا مستقیم وضعیت درست را انتخاب کن.
