@@ -76,6 +76,10 @@ const SCHEMA = [
     status TEXT NOT NULL,
     at TEXT NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  )`,
   `CREATE INDEX IF NOT EXISTS idx_events_order ON order_events(order_id)`,
   `CREATE INDEX IF NOT EXISTS idx_menu_items_cat ON menu_items(category_id)`,
   `CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at)`,

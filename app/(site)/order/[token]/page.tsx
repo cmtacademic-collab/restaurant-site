@@ -17,6 +17,7 @@ import {
   PAYMENT_LABELS,
 } from "@/lib/order-meta";
 import { getOrderByToken } from "@/lib/orders";
+import { getSettings } from "@/lib/store-settings";
 
 export const metadata: Metadata = {
   title: "پیگیری سفارش",
@@ -48,7 +49,7 @@ async function OrderDetails({
 }: Pick<PageProps<"/order/[token]">, "params" | "searchParams">) {
   const { token } = await params;
   const sp = await searchParams;
-  const order = await getOrderByToken(token);
+  const [order, settings] = await Promise.all([getOrderByToken(token), getSettings()]);
   if (!order) notFound();
 
   const justPlaced = sp.placed === "1";
@@ -100,7 +101,7 @@ async function OrderDetails({
               <p className="mt-3 text-[13px] leading-6 text-muted">
                 {order.type === "pickup" ? "آماده‌سازی" : "زمان تقریبی تحویل"}:{" "}
                 <span className="font-semibold text-foreground">
-                  {order.type === "pickup" ? siteConfig.pickupTime : siteConfig.deliveryTime}
+                  {order.type === "pickup" ? settings.pickupTime : settings.deliveryTime}
                 </span>
               </p>
             )}

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const TABS = [
   { href: "/admin", label: "سفارش‌ها", match: (p: string) => p === "/admin" || p.startsWith("/admin/orders") },
   { href: "/admin/menu", label: "منو", match: (p: string) => p.startsWith("/admin/menu") },
+  { href: "/admin/settings", label: "تنظیمات", match: (p: string) => p.startsWith("/admin/settings") },
 ];
 
 export default function AdminNav() {

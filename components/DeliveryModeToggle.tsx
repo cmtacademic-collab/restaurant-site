@@ -1,6 +1,7 @@
 "use client";
 
 import { siteConfig } from "@/config/site";
+import { useStoreSettings } from "@/lib/store-context";
 import { formatPrice } from "@/lib/format";
 import { ORDER_TYPE_LABELS } from "@/lib/order-meta";
 import { useOrderMode } from "@/lib/use-cart";
@@ -14,6 +15,7 @@ const OPTIONS: { value: OrderMode; icon: string }[] = [
 // انتخاب «ارسال با پیک رستوران» یا «تحویل حضوری»، همراه با زمان و هزینه
 export default function DeliveryModeToggle() {
   const { mode, setMode } = useOrderMode();
+  const { deliveryTime, pickupTime } = useStoreSettings();
 
   return (
     <div>
@@ -44,7 +46,7 @@ export default function DeliveryModeToggle() {
       <ul className="mt-3 space-y-1.5 text-[13px] leading-6">
         {mode === "delivery" ? (
           <>
-            <Info icon="🕒" label="زمان تحویل" value={siteConfig.deliveryTime} />
+            <Info icon="🕒" label="زمان تحویل" value={deliveryTime} />
             <Info
               icon="🛵"
               label="هزینه ارسال"
@@ -58,7 +60,7 @@ export default function DeliveryModeToggle() {
           </>
         ) : (
           <>
-            <Info icon="🕒" label="زمان آماده‌سازی" value={siteConfig.pickupTime} />
+            <Info icon="🕒" label="زمان آماده‌سازی" value={pickupTime} />
             <Info icon="💸" label="هزینه ارسال" value="ندارد" />
             <Info icon="📍" label="آدرس رستوران" value={siteConfig.address} />
           </>

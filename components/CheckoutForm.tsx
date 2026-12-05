@@ -8,6 +8,8 @@ import { formatNumber, formatPrice } from "@/lib/format";
 import { ORDER_TYPE_LABELS } from "@/lib/order-meta";
 import { computeOrder } from "@/lib/pricing";
 import { useMenu } from "@/lib/menu-context";
+import { useStoreSettings, useStoreState } from "@/lib/store-context";
+import StoreClosedNotice from "./StoreClosedNotice";
 import { useCart, useOrderMode } from "@/lib/use-cart";
 
 // متن ۱۶ پیکسل: جلوی بزرگ‌نمایی خودکار صفحه در iPhone هنگام تایپ را می‌گیرد
@@ -17,6 +19,9 @@ const inputClass =
 export default function CheckoutForm() {
   const { items: cartItems } = useCart();
   const { findItem } = useMenu();
+  const { deliveryTime, pickupTime } = useStoreSettings();
+  const storeState = useStoreState();
+  const closed = storeState !== null && !storeState.open;
   const [state, formAction, pending] = useActionState<CheckoutState, FormData>(
     placeOrder,
     null,
@@ -67,6 +72,7 @@ export default function CheckoutForm() {
       action={formAction}
       className="grid grid-cols-[minmax(0,1fr)] gap-4"
     >
+      <StoreClosedNotice />
       <input type="hidden" name="cart" value={JSON.stringify(lines)} />
       {/* مبلغی که مشتری دیده؛ اگر قیمت‌ها وسط کار عوض شده باشند، سرور متوجه می‌شود */}
       <input type="hidden" name="expected" value={order.total} />
@@ -104,8 +110,8 @@ export default function CheckoutForm() {
         <p className="mt-3 flex items-start gap-2 text-[13px] leading-6 text-muted">
           <span aria-hidden>{type === "delivery" ? "🕒" : "📍"}</span>
           {type === "delivery"
-            ? `زمان تحویل: ${siteConfig.deliveryTime}`
-            : `آماده‌سازی ${siteConfig.pickupTime} · آدرس رستوران: ${siteConfig.address}`}
+            ? `زمان تحویل: ${deliveryTime}`
+            : `آماده‌سازی ${pickupTime} · آدرس رستوران: ${siteConfig.address}`}
         </p>
       </Card>
 
@@ -237,10 +243,10 @@ export default function CheckoutForm() {
             </div>
             <button
               type="submit"
-              disabled={pending || !order.meetsMinOrder}
+              disabled={pending || !order.meetsMinOrder || closed}
               className="min-h-12 flex-1 rounded-full bg-brand px-4 text-base font-bold text-on-brand transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {pending ? "در حال ثبت..." : "ثبت نهایی سفارش"}
+              {pending ? "در حال ثبت..." : closed ? "الان سفارش نمی‌گیریم" : "ثبت نهایی سفارش"}
             </button>
           </div>
         </div>

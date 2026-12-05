@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { findItemsFresh } from "@/lib/menu-db";
 import { createOrder } from "@/lib/orders";
+import { computeStoreState } from "@/lib/store-hours";
+import { getSettingsFresh } from "@/lib/store-settings";
 import { computeOrder, type OrderType, type RawLine } from "@/lib/pricing";
 import { normalizePhone } from "@/lib/validation";
 import { formatPrice } from "@/lib/format";
@@ -32,6 +34,20 @@ export async function placeOrder(
   // فیلد مخفی برای ربات‌ها: انسان آن را نمی‌بیند و خالی می‌ماند
   if (String(formData.get("website") ?? "") !== "") {
     return { message: "ثبت سفارش انجام نشد." };
+  }
+
+  // اگر فروشگاه بسته است (کلید پنل یا خارج از ساعت کاری)، سفارش پذیرفته نمی‌شود؛ حتی اگر کسی دکمه را دور بزند
+  const store = computeStoreState(await getSettingsFresh());
+  if (!store.open) {
+    return {
+      message: [
+        "الان سفارش نمی‌گیریم.",
+        store.message,
+        store.next,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    };
   }
 
   const name = String(formData.get("name") ?? "").trim();

@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useStoreState } from "@/lib/store-context";
 import { useCart } from "@/lib/use-cart";
+import StoreClosedNotice from "./StoreClosedNotice";
 import CartLines from "./CartLines";
 import CartSuggestions from "./CartSuggestions";
 import DeliveryModeToggle from "./DeliveryModeToggle";
@@ -10,6 +12,8 @@ import UnavailableNotice from "./UnavailableNotice";
 
 export default function CartPageContent() {
   const { count, clear, meetsMinOrder } = useCart();
+  const storeState = useStoreState();
+  const closed = storeState !== null && !storeState.open;
 
   if (count === 0) {
     return (
@@ -65,7 +69,8 @@ export default function CartPageContent() {
         <DeliveryModeToggle />
         <h2 className="border-t border-border pt-4 font-extrabold">خلاصه سفارش</h2>
         <CartSummary />
-        {meetsMinOrder ? (
+        <StoreClosedNotice />
+        {meetsMinOrder && !closed ? (
           <Link
             href="/checkout"
             className="block rounded-full bg-brand py-3 text-center text-base font-bold text-on-brand transition hover:bg-brand-dark"
@@ -78,7 +83,7 @@ export default function CartPageContent() {
             disabled
             className="w-full cursor-not-allowed rounded-full bg-brand/40 py-3 text-base font-bold text-on-brand"
           >
-            ادامه و ثبت سفارش
+            {closed ? "الان سفارش نمی‌گیریم" : "ادامه و ثبت سفارش"}
           </button>
         )}
         <p className="text-center text-xs text-muted">

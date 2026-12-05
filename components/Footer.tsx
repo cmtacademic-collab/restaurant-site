@@ -1,6 +1,9 @@
 import { siteConfig } from "@/config/site";
+import { hoursLines } from "@/lib/store-hours";
+import { getSettings } from "@/lib/store-settings";
 
-export default function Footer() {
+export default async function Footer() {
+  const settings = await getSettings();
   return (
     <footer className="mt-auto border-t border-border bg-surface pb-24">
       <div className="grid gap-6 px-4 py-8 text-sm">
@@ -15,7 +18,11 @@ export default function Footer() {
         </div>
         <div className="space-y-2">
           <div className="font-bold">ساعت کاری</div>
-          <p className="text-muted">{siteConfig.hours}</p>
+          {hoursLines(settings.hours).map((l) => (
+            <p key={l} className="text-muted">
+              {l}
+            </p>
+          ))}
         </div>
       </div>
       <div className="border-t border-border py-4 text-center text-xs text-muted">
