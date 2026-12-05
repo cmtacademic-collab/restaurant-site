@@ -45,6 +45,22 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
         <div className="mt-4">
           <OrderActions id={order.id} status={order.status} type={order.type} />
         </div>
+        <div className="mt-3 flex gap-2 border-t border-border pt-3">
+          <Link
+            href={`/admin/print/${order.id}?kind=kitchen&auto=1`}
+            target="_blank"
+            className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-border bg-white text-sm font-bold hover:bg-surface"
+          >
+            🍳 چاپ فیش آشپزخانه
+          </Link>
+          <Link
+            href={`/admin/print/${order.id}?kind=full&auto=1`}
+            target="_blank"
+            className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-border bg-white text-sm font-bold hover:bg-surface"
+          >
+            🧾 فیش پیک / صندوق
+          </Link>
+        </div>
       </section>
 
       <section className="space-y-3 rounded-2xl border border-border bg-white p-4 text-sm">
