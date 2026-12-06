@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { changeStatusAction } from "../actions";
+import { changeStatusAction, updateOrderEstimateAction } from "../actions";
 import DeliveryConfirmAdmin from "@/components/admin/DeliveryConfirmAdmin";
 import AutoRefresh from "@/components/admin/AutoRefresh";
 import OrderActions from "@/components/admin/OrderActions";
@@ -14,7 +14,7 @@ import {
   PAYMENT_LABELS,
   STATUS_COLORS,
 } from "@/lib/order-meta";
-import { getAdminOrder } from "@/lib/orders";
+import { ESTIMATED_TIME_CHOICES, getAdminOrder } from "@/lib/orders";
 
 export default async function AdminOrderPage({ params }: PageProps<"/admin/orders/[id]">) {
   await requireAdmin();
@@ -46,6 +46,29 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
         <div className="mt-4">
           <OrderActions id={order.id} status={order.status} type={order.type} />
         </div>
+        {order.estimatedMinutes !== null && order.estimatedStartedAt && (
+          <form action={updateOrderEstimateAction} className="mt-3 rounded-xl border border-border p-3">
+            <input type="hidden" name="id" value={order.id} />
+            <p className="mb-2 text-sm font-bold">زمان تخمینی اعلام‌شده: {order.estimatedMinutes} دقیقه</p>
+            <div className="flex gap-2">
+              <select
+                name="minutes"
+                defaultValue={order.estimatedMinutes}
+                aria-label="اصلاح زمان تخمینی"
+                className="min-w-0 flex-1 rounded-xl border border-border bg-white px-3 text-sm"
+              >
+                {ESTIMATED_TIME_CHOICES.map((minutes) => (
+                  <option key={minutes} value={minutes}>
+                    {minutes} دقیقه
+                  </option>
+                ))}
+              </select>
+              <SubmitButton className="border border-border bg-white px-4 text-sm font-bold">
+                اصلاح زمان
+              </SubmitButton>
+            </div>
+          </form>
+        )}
         {order.type === "delivery" &&
           (order.status === "on_the_way" || order.status === "done") && (
             <div className="mt-3 rounded-2xl border border-border p-4">
