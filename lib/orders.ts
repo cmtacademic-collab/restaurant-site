@@ -17,6 +17,35 @@ export type NewOrder = {
 };
 
 export type OrderEvent = { status: string; at: string };
+export type OrderReport = {
+  id: number;
+  type: string;
+  message: string;
+  createdAt: string;
+  resolvedAt: string | null;
+};
+
+const ORDER_REPORT_TYPES = [
+  "not_received",
+  "late",
+  "missing_item",
+  "wrong_item",
+  "damaged",
+  "quality",
+  "payment",
+  "other",
+] as const;
+
+export const ORDER_REPORT_LABELS: Record<string, string> = {
+  not_received: "سفارش به دستم نرسیده",
+  late: "تأخیر در دریافت سفارش",
+  missing_item: "آیتمی از سفارش کم است",
+  wrong_item: "سفارش اشتباه است",
+  damaged: "سفارش آسیب‌دیده به دستم رسیده",
+  quality: "مشکل کیفیت یا آماده‌سازی",
+  payment: "مشکل پرداخت یا مبلغ",
+  other: "سایر موارد",
+};
 
 export type StoredOrder = {
   id: number;
@@ -43,6 +72,7 @@ export type StoredOrder = {
   items: { itemId: string; name: string; price: number; qty: number }[];
   // زمان هر تغییر وضعیت (فقط در صفحهٔ سفارش و جزئیات ادمین پر می‌شود؛ در لیست‌ها خالی است)
   events: OrderEvent[];
+  reports: OrderReport[];
 };
 
 // code: کد کوتاه برای گفتن به رستوران (مثلاً H48271)
@@ -200,7 +230,46 @@ export async function getOrderByToken(token: string): Promise<StoredOrder | null
       qty: Number(r.qty),
     })),
     events: await getEvents(Number(o.id)),
+    reports: await getOrderReports(Number(o.id)),
   };
+}
+
+async function getOrderReports(orderId: number): Promise<OrderReport[]> {
+  const c = await db();
+  const res = await c.execute({
+    sql: "SELECT id, report_type, message, created_at, resolved_at FROM order_reports WHERE order_id = ? ORDER BY id DESC",
+    args: [orderId],
+  });
+  return res.rows.map((r) => ({
+    id: Number(r.id),
+    type: String(r.report_type),
+    message: String(r.message ?? ""),
+    createdAt: String(r.created_at),
+    resolvedAt: r.resolved_at == null ? null : String(r.resolved_at),
+  }));
+}
+
+export async function createOrderReport(
+  token: string,
+  type: string,
+  message: string,
+): Promise<boolean> {
+  if (!/^[0-9a-f]{32}$/.test(token) || !ORDER_REPORT_TYPES.includes(type as (typeof ORDER_REPORT_TYPES)[number])) {
+    return false;
+  }
+  const cleanMessage = message.trim().slice(0, 1000);
+  if (cleanMessage.length < 3) return false;
+  const c = await db();
+  const order = await c.execute({
+    sql: "SELECT id, status FROM orders WHERE token = ?",
+    args: [token],
+  });
+  if (!order.rows.length || String(order.rows[0].status) === "cancelled") return false;
+  await c.execute({
+    sql: "INSERT INTO order_reports (order_id, report_type, message, created_at) VALUES (?, ?, ?, ?)",
+    args: [Number(order.rows[0].id), type, cleanMessage, new Date().toISOString()],
+  });
+  return true;
 }
 
 async function getEvents(orderId: number): Promise<OrderEvent[]> {
@@ -245,9 +314,11 @@ function mapOrder(o: Record<string, unknown>, items: AdminOrder["items"]): Admin
     paymentMethod: String(o.payment_method),
     status: String(o.status),
     createdAt: String(o.created_at),
+    ...mapEta(o),
     ...mapConfirm(o),
     items,
     events: [],
+    reports: [],
     itemCount: items.reduce((s, i) => s + i.qty, 0),
   };
 }
@@ -301,6 +372,7 @@ export async function getAdminOrder(id: number): Promise<AdminOrder | null> {
     })),
   );
   order.events = await getEvents(id);
+  order.reports = await getOrderReports(id);
   return order;
 }
 
