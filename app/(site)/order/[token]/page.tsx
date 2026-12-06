@@ -104,12 +104,40 @@ async function OrderDetails({
           </p>
         ) : (
           <>
-            {isActive && (
+            {isActive && order.status === "new" && (
               <p className="mt-3 text-[13px] leading-6 text-muted">
-                {order.type === "pickup" ? "آماده‌سازی" : "زمان تقریبی تحویل"}:{" "}
-                <span className="font-semibold text-foreground">
-                  {order.type === "pickup" ? settings.pickupTime : settings.deliveryTime}
-                </span>
+                سفارش شما در انتظار تأیید رستوران است؛ زمان تخمینی پس از تأیید اعلام می‌شود.
+              </p>
+            )}
+            {isActive && order.status !== "new" && (
+              <p className="mt-3 text-[13px] leading-6 text-muted">
+                {order.estimatedMinutes !== null && order.estimatedStartedAt ? (
+                  <>
+                    {order.type === "pickup" ? "زمان تخمینی آماده‌شدن" : "زمان تخمینی تحویل"}:{" "}
+                    <span className="font-semibold text-foreground">
+                      {formatNumber(order.estimatedMinutes)} دقیقه از زمان تأیید
+                    </span>
+                    {" · حدود ساعت "}
+                    <span className="font-semibold text-foreground" dir="ltr">
+                      {new Intl.DateTimeFormat("fa-IR", {
+                        timeStyle: "short",
+                        timeZone: "Asia/Tehran",
+                      }).format(
+                        new Date(
+                          new Date(order.estimatedStartedAt).getTime() +
+                            order.estimatedMinutes * 60000,
+                        ),
+                      )}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    {order.type === "pickup" ? "آماده‌سازی" : "زمان تقریبی تحویل"}:{" "}
+                    <span className="font-semibold text-foreground">
+                      {order.type === "pickup" ? settings.pickupTime : settings.deliveryTime}
+                    </span>
+                  </>
+                )}
               </p>
             )}
             <div className="mt-5 border-t border-border pt-5">
