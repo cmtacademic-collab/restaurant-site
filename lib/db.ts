@@ -42,7 +42,12 @@ const SCHEMA = [
     total INTEGER NOT NULL,
     payment_method TEXT NOT NULL DEFAULT 'cod',
     status TEXT NOT NULL DEFAULT 'new',
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    confirm_minutes INTEGER,
+    confirm_started_at TEXT,
+    extend_count INTEGER NOT NULL DEFAULT 0,
+    not_received_at TEXT,
+    confirmed_at TEXT
   )`,
   `CREATE TABLE IF NOT EXISTS order_items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -87,6 +92,23 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS idx_items_order ON order_items(order_id)`,
 ];
 
+// ستون‌های پنجرهٔ تأیید تحویل برای دیتابیس‌های ساخته‌شده قبل از این قابلیت
+async function ensureOrderColumns(c: Client) {
+  for (const col of [
+    "confirm_minutes INTEGER",
+    "confirm_started_at TEXT",
+    "extend_count INTEGER NOT NULL DEFAULT 0",
+    "not_received_at TEXT",
+    "confirmed_at TEXT",
+  ]) {
+    try {
+      await c.execute(`ALTER TABLE orders ADD COLUMN ${col}`);
+    } catch {
+      // ستون از قبل وجود دارد
+    }
+  }
+}
+
 // اولین بار که جدول منو خالی است، منوی نمونهٔ data/menu.ts به دیتابیس منتقل می‌شود.
 async function seedMenuIfEmpty(c: Client) {
   const count = await c.execute("SELECT COUNT(*) AS n FROM categories");
@@ -123,6 +145,7 @@ export async function db(): Promise<Client> {
   ready ??= c
     .batch(SCHEMA, "write")
     .then(() => seedMenuIfEmpty(c))
+    .then(() => ensureOrderColumns(c))
     .catch((err) => {
       ready = null; // اگر خطا شد دفعهٔ بعد دوباره تلاش شود
       throw err;

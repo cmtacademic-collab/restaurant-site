@@ -1,12 +1,18 @@
 import { isAdmin } from "@/lib/admin-auth";
-import { getPollInfo } from "@/lib/orders";
+import { getNotReceivedOrders, getPollInfo, getUnconfirmedCount } from "@/lib/orders";
 
-// هشدار سفارش جدید در پنل هر چند ثانیه این آدرس را می‌خواند. فقط برای ادمین واردشده.
+// هشدار سفارش جدید و هشدار «تحویل نگرفتم» در پنل هر چند ثانیه این آدرس را می‌خواند. فقط برای ادمین واردشده.
 export async function GET() {
   if (!(await isAdmin())) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
-  return Response.json(await getPollInfo(), {
-    headers: { "Cache-Control": "no-store" },
-  });
+  const [poll, expired, notReceived] = await Promise.all([
+    getPollInfo(),
+    getUnconfirmedCount(),
+    getNotReceivedOrders(),
+  ]);
+  return Response.json(
+    { ...poll, expiredConfirmCount: expired, notReceivedOrders: notReceived },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }

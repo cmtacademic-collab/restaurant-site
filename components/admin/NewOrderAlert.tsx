@@ -13,7 +13,12 @@ const SOUND_KEY = "admin-sound-v1";
 const POLL_MS = 10_000;
 const REPEAT_MS = 25_000;
 
-type Poll = { newCount: number; lastId: number };
+type Poll = {
+  newCount: number;
+  lastId: number;
+  expiredConfirmCount: number;
+  notReceivedOrders: { id: number; code: string }[];
+};
 
 const TITLE_PREFIX = /^\(.*?\) سفارش جدید · /;
 
@@ -27,6 +32,8 @@ function applyTitle(n: number) {
 export default function NewOrderAlert() {
   const router = useRouter();
   const [newCount, setNewCount] = useState(0);
+  const [expiredCount, setExpiredCount] = useState(0);
+  const [notReceived, setNotReceived] = useState<{ id: number; code: string }[]>([]);
   const [soundOn, setSoundOn] = useState(true);
   const [audioReady, setAudioReady] = useState(false);
 
@@ -35,6 +42,7 @@ export default function NewOrderAlert() {
   const lastIdRef = useRef<number | null>(null);
   const lastBeepRef = useRef(0);
   const newCountRef = useRef(0);
+  const alertCountRef = useRef(0);
 
   const ensureAudio = useCallback(() => {
     try {
@@ -121,8 +129,14 @@ export default function NewOrderAlert() {
           beep();
         }
         if (data.newCount > 0 && Date.now() - lastBeepRef.current > REPEAT_MS) beep();
+        // پایان زمان مشتری بدون تأیید: یک بار بوق
+        const totalAlerts = data.expiredConfirmCount + data.notReceivedOrders.length;
+        if (totalAlerts > alertCountRef.current) beep();
+        alertCountRef.current = totalAlerts;
         newCountRef.current = data.newCount;
         setNewCount(data.newCount);
+        setExpiredCount(data.expiredConfirmCount ?? 0);
+        setNotReceived(data.notReceivedOrders ?? []);
         applyTitle(data.newCount);
       } catch {
         // شبکه قطع بود؛ دفعهٔ بعد دوباره
@@ -171,6 +185,51 @@ export default function NewOrderAlert() {
       >
         {soundOn ? "🔔 صدا روشن" : "🔕 بی‌صدا"}
       </button>
+
+      {notReceived.length > 0 && (
+        <div className="pointer-events-none fixed inset-x-0 top-0 z-40">
+          <div className="app-fixed pointer-events-auto p-3">
+            <Link
+              href={`/admin/orders/${notReceived[0].id}`}
+              role="alert"
+              className="flex items-center justify-between gap-3 rounded-2xl bg-red-600 px-4 py-3.5 text-white shadow-lg"
+            >
+              <span className="leading-6">
+                <span className="block font-extrabold">
+                  ⚠️ مشتری «تحویل نگرفتم» زده است — سفارش {notReceived[0].code}
+                </span>
+                {notReceived.length > 1 && (
+                  <span className="block text-xs opacity-90">
+                    و {formatNumber(notReceived.length - 1)} مورد دیگر
+                  </span>
+                )}
+              </span>
+              <span className="shrink-0 rounded-full bg-white/20 px-3 py-1.5 text-sm font-bold">
+                بررسی
+              </span>
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {expiredCount > 0 && notReceived.length === 0 && (
+        <div className="pointer-events-none fixed inset-x-0 top-0 z-40">
+          <div className="app-fixed pointer-events-auto p-3">
+            <Link
+              href="/admin?f=active"
+              role="alert"
+              className="flex items-center justify-between gap-3 rounded-2xl bg-amber-500 px-4 py-3.5 text-white shadow-lg"
+            >
+              <span className="font-extrabold leading-6">
+                ⏰ {formatNumber(expiredCount)} شمارنده تمام شده و مشتری هنوز تأیید نکرده
+              </span>
+              <span className="shrink-0 rounded-full bg-white/20 px-3 py-1.5 text-sm font-bold">
+                مشاهده
+              </span>
+            </Link>
+          </div>
+        </div>
+      )}
 
       {newCount > 0 && (
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40">

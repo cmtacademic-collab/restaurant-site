@@ -55,6 +55,10 @@ export const STATUS_COLORS: Record<string, string> = {
   cancelled: "bg-surface text-muted",
 };
 
+// برچسب دکمهٔ مشتری برای «تحویل نگرفتم» (فقط بعد از پایان پنجره فعال می‌شود)
+export const NOT_RECEIVED_LABEL = "تحویل نگرفتم";
+export const CONFIRM_RECEIVED_LABEL = "تحویل گرفتم";
+
 // قدم بعدیِ سفارش و متن دکمه‌اش. تحویل حضوری مرحلهٔ «در مسیر» ندارد.
 export function nextStep(
   status: string,

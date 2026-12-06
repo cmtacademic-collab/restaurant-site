@@ -6,6 +6,7 @@ import AutoRefresh from "@/components/admin/AutoRefresh";
 import CheckoutSteps from "@/components/CheckoutSteps";
 import ClearCartOnMount from "@/components/ClearCartOnMount";
 import CopyCode from "@/components/CopyCode";
+import DeliveryConfirm from "@/components/DeliveryConfirm";
 import OrderTimeline from "@/components/OrderTimeline";
 import RememberOrder from "@/components/RememberOrder";
 import { siteConfig } from "@/config/site";
@@ -65,6 +66,12 @@ async function OrderDetails({
     if (!(e.status in times)) times[e.status] = timeFmt.format(new Date(e.at));
   }
   const phoneMasked = `${order.customerPhone.slice(0, 4)}•••${order.customerPhone.slice(-4)}`;
+  const showConfirm =
+    order.type === "delivery" &&
+    order.confirmMinutes !== null &&
+    order.confirmStartedAt !== null &&
+    !cancelled &&
+    (isActive || order.status === "done" || order.notReceivedAt !== null);
   const date = new Intl.DateTimeFormat("fa-IR", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -109,6 +116,20 @@ async function OrderDetails({
               <OrderTimeline status={order.status} type={order.type} times={times} />
             </div>
           </>
+        )}
+        {showConfirm && order.confirmMinutes !== null && order.confirmStartedAt !== null && (
+          <div className="mt-5 border-t border-border pt-5">
+            <DeliveryConfirm
+              token={token}
+              orderId={order.id}
+              startedAt={order.confirmStartedAt}
+              minutes={order.confirmMinutes}
+              extendCount={order.extendCount}
+              notReceived={order.notReceivedAt !== null}
+              confirmed={order.confirmedAt !== null}
+              orderDone={order.status === "done"}
+            />
+          </div>
         )}
         {justPlaced && !cancelled && (
           <p className="mt-4 rounded-xl bg-surface px-3 py-2.5 text-[13px] leading-7 text-muted">

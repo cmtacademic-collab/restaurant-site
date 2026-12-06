@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { changeStatusAction } from "../actions";
+import DeliveryConfirmAdmin from "@/components/admin/DeliveryConfirmAdmin";
 import AutoRefresh from "@/components/admin/AutoRefresh";
 import OrderActions from "@/components/admin/OrderActions";
 import SubmitButton from "@/components/admin/SubmitButton";
@@ -45,6 +46,21 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
         <div className="mt-4">
           <OrderActions id={order.id} status={order.status} type={order.type} />
         </div>
+        {order.type === "delivery" &&
+          (order.status === "on_the_way" || order.status === "done") && (
+            <div className="mt-3 rounded-2xl border border-border p-4">
+              <h3 className="mb-3 font-extrabold">تأیید تحویل</h3>
+              <DeliveryConfirmAdmin
+                id={order.id}
+                startedAt={order.confirmStartedAt}
+                minutes={order.confirmMinutes}
+                extendCount={order.extendCount}
+                notReceived={order.notReceivedAt !== null}
+                confirmed={order.confirmedAt !== null}
+                orderDone={order.status === "done"}
+              />
+            </div>
+          )}
         <div className="mt-3 flex gap-2 border-t border-border pt-3">
           <Link
             href={`/admin/print/${order.id}?kind=kitchen&auto=1`}

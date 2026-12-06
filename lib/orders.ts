@@ -19,6 +19,7 @@ export type NewOrder = {
 export type OrderEvent = { status: string; at: string };
 
 export type StoredOrder = {
+  id: number;
   code: string;
   customerName: string;
   customerPhone: string;
@@ -31,6 +32,12 @@ export type StoredOrder = {
   paymentMethod: string;
   status: string;
   createdAt: string;
+  // پنجرهٔ تأیید تحویل (فقط برای ارسال با پیک)
+  confirmMinutes: number | null;
+  confirmStartedAt: string | null;
+  extendCount: number;
+  notReceivedAt: string | null;
+  confirmedAt: string | null;
   items: { itemId: string; name: string; price: number; qty: number }[];
   // زمان هر تغییر وضعیت (فقط در صفحهٔ سفارش و جزئیات ادمین پر می‌شود؛ در لیست‌ها خالی است)
   events: OrderEvent[];
@@ -40,6 +47,31 @@ export type StoredOrder = {
 // token: رشته تصادفی و غیرقابل حدس برای آدرس صفحه سفارش، تا کسی نتواند سفارش دیگران را ببیند
 function makeCode(): string {
   return `H${randomInt(10000, 100000)}`;
+}
+
+// زمان‌های پیشنهادی پنجرهٔ تأیید تحویل (دقیقه)
+export const CONFIRM_WINDOW_CHOICES = [15, 30, 45, 60, 75] as const;
+
+function mapConfirm(o: Record<string, unknown>) {
+  return {
+    confirmMinutes:
+      o.confirm_minutes === null || o.confirm_minutes === undefined
+        ? null
+        : Number(o.confirm_minutes),
+    confirmStartedAt:
+      o.confirm_started_at === null || o.confirm_started_at === undefined
+        ? null
+        : String(o.confirm_started_at),
+    extendCount: Number(o.extend_count ?? 0),
+    notReceivedAt:
+      o.not_received_at === null || o.not_received_at === undefined
+        ? null
+        : String(o.not_received_at),
+    confirmedAt:
+      o.confirmed_at === null || o.confirmed_at === undefined
+        ? null
+        : String(o.confirmed_at),
+  };
 }
 
 export async function createOrder(
@@ -128,6 +160,7 @@ export async function getOrderByToken(token: string): Promise<StoredOrder | null
   });
 
   return {
+    id: Number(o.id),
     code: String(o.code),
     customerName: String(o.customer_name),
     customerPhone: String(o.customer_phone),
@@ -140,6 +173,7 @@ export async function getOrderByToken(token: string): Promise<StoredOrder | null
     paymentMethod: String(o.payment_method),
     status: String(o.status),
     createdAt: String(o.created_at),
+    ...mapConfirm(o),
     items: items.rows.map((r) => ({
       itemId: String(r.item_id),
       name: String(r.name),
@@ -192,6 +226,7 @@ function mapOrder(o: Record<string, unknown>, items: AdminOrder["items"]): Admin
     paymentMethod: String(o.payment_method),
     status: String(o.status),
     createdAt: String(o.created_at),
+    ...mapConfirm(o),
     items,
     events: [],
     itemCount: items.reduce((s, i) => s + i.qty, 0),
@@ -278,6 +313,105 @@ export async function setOrderStatus(id: number, status: string): Promise<void> 
     ],
     "write",
   );
+}
+
+// ---------- پنجرهٔ تأیید تحویل ----------
+
+// ادمین موقع «تحویل به پیک شد» زمان پنجره را انتخاب می‌کند و شمارندهٔ مشتری شروع می‌شود.
+// مشتری می‌تواند «تحویل گرفتم» (پایان) یا بعد از پایان زمان «تحویل نگرفتم» (اعلام به رستوران) را بزند.
+// ادمین می‌تواند هر چند بار زمان را تمدید کند (extend_count).
+
+export async function startConfirmWindow(
+  id: number,
+  minutes: number,
+): Promise<void> {
+  const c = await db();
+  await c.execute({
+    sql: "UPDATE orders SET confirm_minutes = ?, confirm_started_at = ?, not_received_at = NULL WHERE id = ?",
+    args: [minutes, new Date().toISOString(), id],
+  });
+}
+
+export async function extendConfirmWindow(
+  id: number,
+  minutes: number,
+): Promise<void> {
+  const c = await db();
+  const cur = await c.execute({
+    sql: "SELECT confirm_minutes, confirm_started_at, extend_count FROM orders WHERE id = ?",
+    args: [id],
+  });
+  if (cur.rows.length === 0) return;
+  const row = cur.rows[0];
+  if (row.confirm_minutes === null || row.confirm_started_at === null) return;
+  // تمدید = زمان از حالا دوباره شمرده می‌شود و شمارندهٔ تمدید بالا می‌رود
+  await c.execute({
+    sql: "UPDATE orders SET confirm_minutes = ?, confirm_started_at = ?, extend_count = ?, not_received_at = NULL WHERE id = ?",
+    args: [
+      minutes,
+      new Date().toISOString(),
+      Number(row.extend_count) + 1,
+      id,
+    ],
+  });
+}
+
+export async function markOrderNotReceived(id: number): Promise<boolean> {
+  const c = await db();
+  const res = await c.execute({
+    sql: `UPDATE orders SET not_received_at = ?
+          WHERE id = ? AND confirm_minutes IS NOT NULL AND not_received_at IS NULL
+            AND status NOT IN ('done', 'cancelled')
+            AND CAST(strftime('%s', confirm_started_at) AS INTEGER) + confirm_minutes * 60 <= CAST(strftime('%s', 'now') AS INTEGER)`,
+    args: [new Date().toISOString(), id],
+  });
+  return res.rowsAffected > 0;
+}
+
+export async function confirmOrderReceived(token: string): Promise<boolean> {
+  const c = await db();
+  if (!/^[0-9a-f]{32}$/.test(token)) return false;
+  const res = await c.execute({
+    sql: `UPDATE orders
+          SET status = 'done', confirmed_at = ?, not_received_at = NULL
+          WHERE token = ? AND status NOT IN ('done', 'cancelled')
+            AND confirm_minutes IS NOT NULL AND not_received_at IS NULL`,
+    args: [new Date().toISOString(), token],
+  });
+  if (res.rowsAffected === 0) return false;
+  const idRes = await c.execute({
+    sql: "SELECT id FROM orders WHERE token = ?",
+    args: [token],
+  });
+  if (idRes.rows.length > 0) {
+    await c.execute({
+      sql: "INSERT INTO order_events (order_id, status, at) VALUES (?, 'done', ?)",
+      args: [Number(idRes.rows[0].id), new Date().toISOString()],
+    });
+  }
+  return true;
+}
+
+// برای هشدار پنل: سفارش‌های در مسیر که پنجره‌شان تمام شده و مشتری نزده است
+export async function getUnconfirmedCount(): Promise<number> {
+  const c = await db();
+  const res = await c.execute(
+    `SELECT COUNT(*) AS n FROM orders
+     WHERE status = 'on_the_way' AND not_received_at IS NULL AND confirm_minutes IS NOT NULL
+       AND CAST(strftime('%s', confirm_started_at) AS INTEGER) + confirm_minutes * 60 <= CAST(strftime('%s', 'now') AS INTEGER)`,
+  );
+  return Number(res.rows[0].n);
+}
+
+// سفارش‌هایی که مشتری «تحویل نگرفتم» زده و هنوز بسته نشده‌اند (مهم‌ترین هشدار پنل)
+export async function getNotReceivedOrders(): Promise<{ id: number; code: string }[]> {
+  const c = await db();
+  const res = await c.execute(
+    `SELECT id, code FROM orders
+     WHERE not_received_at IS NOT NULL AND status NOT IN ('done', 'cancelled')
+     ORDER BY not_received_at ASC`,
+  );
+  return res.rows.map((r) => ({ id: Number(r.id), code: String(r.code) }));
 }
 
 // برای هشدار سفارش جدید در پنل: شمارهٔ آخرین سفارش و تعداد سفارش‌های «جدید» که هنوز تأیید نشده‌اند
