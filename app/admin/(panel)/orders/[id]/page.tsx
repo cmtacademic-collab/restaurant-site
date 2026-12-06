@@ -102,6 +102,21 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
         </div>
       </section>
 
+      {order.reports.length > 0 && (
+        <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+          <h2 className="mb-3 font-extrabold text-amber-900">گزارش‌های مشتری</h2>
+          <ul className="space-y-3">
+            {order.reports.map((report) => (
+              <li key={report.id} className="rounded-xl border border-amber-200 bg-white p-3 text-sm">
+                <p className="font-bold">{report.type === "not_received" ? "سفارش به دستم نرسیده" : report.type === "late" ? "تأخیر در سفارش" : report.type === "missing_item" ? "کمبود آیتم" : report.type === "wrong_item" ? "سفارش اشتباه" : report.type === "damaged" ? "آسیب‌دیدگی سفارش" : report.type === "quality" ? "مشکل کیفیت" : report.type === "payment" ? "مشکل پرداخت" : "سایر موارد"}</p>
+                <p className="mt-1 leading-6">{report.message}</p>
+                <p className="mt-2 text-xs text-muted">{formatDateTime(report.createdAt)} · {report.resolvedAt ? "بررسی‌شده" : "در انتظار بررسی"}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className="space-y-3 rounded-2xl border border-border bg-white p-4 text-sm">
         <Row label="نام" value={order.customerName} />
         <div className="flex items-center justify-between gap-4">
