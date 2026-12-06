@@ -249,6 +249,16 @@ async function getOrderReports(orderId: number): Promise<OrderReport[]> {
   }));
 }
 
+export async function resolveOrderReport(orderId: number, reportId: number): Promise<boolean> {
+  if (!Number.isInteger(orderId) || orderId < 1 || !Number.isInteger(reportId) || reportId < 1) return false;
+  const c = await db();
+  const res = await c.execute({
+    sql: "UPDATE order_reports SET resolved_at = ? WHERE id = ? AND order_id = ? AND resolved_at IS NULL",
+    args: [new Date().toISOString(), reportId, orderId],
+  });
+  return res.rowsAffected > 0;
+}
+
 export async function createOrderReport(
   token: string,
   type: string,
