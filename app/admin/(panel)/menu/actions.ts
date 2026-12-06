@@ -51,7 +51,7 @@ export async function saveItemAction(
   }
   if ([...emoji].length > 4) errors.emoji = "فقط یک ایموجی بنویسید.";
   if (image && (!/^\/[A-Za-z0-9_\-./]+$/.test(image) || image.includes(".."))) {
-    errors.image = "مسیر عکس باید مثل /menu/koobideh.jpg باشد.";
+    errors.image = "عکس معتبر نیست؛ دوباره آپلود کنید.";
   }
   const categories = await listMenuFresh();
   if (!categories.some((c) => c.id === categoryId)) errors.category = "دسته را انتخاب کنید.";

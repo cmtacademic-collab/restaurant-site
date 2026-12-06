@@ -18,6 +18,7 @@ export default function ProductCard({ item }: { item: MenuItem }) {
           <Image
             src={item.image}
             alt={item.name}
+            unoptimized={item.image.startsWith("/uploads/")}
             fill
             sizes="112px"
             className="object-cover"

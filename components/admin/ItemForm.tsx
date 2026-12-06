@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { saveItemAction, type ItemFormState } from "@/app/admin/(panel)/menu/actions";
+import ImageUploader from "./ImageUploader";
 
 const inputClass =
   "w-full rounded-xl border border-border bg-white px-4 py-3 text-base outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-soft";
@@ -66,9 +67,7 @@ export default function ItemForm({
         <input name="emoji" defaultValue={values.emoji} className={inputClass} />
       </Field>
 
-      <Field label="مسیر عکس (اختیاری، مثل /menu/koobideh.jpg)" error={e.image}>
-        <input name="image" defaultValue={values.image} dir="ltr" className={`${inputClass} text-right`} />
-      </Field>
+      <ImageUploader initial={values.image} error={e.image} />
 
       <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
         <input type="checkbox" name="available" defaultChecked={values.available} className="h-5 w-5 accent-[var(--brand)]" />

@@ -36,6 +36,7 @@ export default function CartSuggestions() {
                 <Image
                   src={item.image}
                   alt={item.name}
+                  unoptimized={item.image.startsWith("/uploads/")}
                   fill
                   sizes="144px"
                   className="object-cover"

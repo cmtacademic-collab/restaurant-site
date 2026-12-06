@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="لوگوی نمونه">
+  <!-- لوگوی نمونه: جایگزین کنید با لوگوی واقعی رستوران (public/logo.svg یا logo.png) -->
+  <rect width="96" height="96" rx="24" fill="#d6402b"/>
+  <path d="M20 58a28 28 0 0 1 56 0z" fill="#fff"/>
+  <circle cx="48" cy="26" r="4.5" fill="#fff"/>
+  <rect x="14" y="62" width="68" height="6" rx="3" fill="#fff"/>
+  <rect x="26" y="72" width="44" height="4" rx="2" fill="#fff" opacity=".55"/>
+</svg>
