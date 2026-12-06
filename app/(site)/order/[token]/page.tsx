@@ -8,6 +8,7 @@ import ClearCartOnMount from "@/components/ClearCartOnMount";
 import CopyCode from "@/components/CopyCode";
 import DeliveryConfirm from "@/components/DeliveryConfirm";
 import OrderTimeline from "@/components/OrderTimeline";
+import OrderIssueReport from "@/components/OrderIssueReport";
 import RememberOrder from "@/components/RememberOrder";
 import { siteConfig } from "@/config/site";
 import { formatNumber, formatPrice } from "@/lib/format";
@@ -144,6 +145,21 @@ async function OrderDetails({
               <OrderTimeline status={order.status} type={order.type} times={times} />
             </div>
           </>
+        )}
+        {!cancelled && <OrderIssueReport token={token} />}
+        {order.reports.length > 0 && (
+          <div className="mt-4 rounded-xl border border-border p-3 text-right">
+            <h2 className="font-bold">گزارش‌های ثبت‌شدهٔ شما</h2>
+            <ul className="mt-2 space-y-2 text-xs">
+              {order.reports.map((report) => (
+                <li key={report.id} className="border-t border-border pt-2">
+                  <p className="font-semibold">{report.type === "not_received" ? "سفارش به دستم نرسیده" : report.type === "late" ? "تأخیر در سفارش" : report.type === "missing_item" ? "کمبود آیتم" : report.type === "wrong_item" ? "سفارش اشتباه" : report.type === "damaged" ? "آسیب‌دیدگی" : report.type === "quality" ? "کیفیت سفارش" : report.type === "payment" ? "مشکل پرداخت" : "سایر موارد"}</p>
+                  <p className="mt-1 leading-6 text-muted">{report.message}</p>
+                  <p className="mt-1 text-muted">{report.resolvedAt ? "بررسی‌شده توسط رستوران" : "در انتظار بررسی رستوران"}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
         {showConfirm && order.confirmMinutes !== null && order.confirmStartedAt !== null && (
           <div className="mt-5 border-t border-border pt-5">
