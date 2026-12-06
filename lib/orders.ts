@@ -32,6 +32,8 @@ export type StoredOrder = {
   paymentMethod: string;
   status: string;
   createdAt: string;
+  estimatedMinutes: number | null;
+  estimatedStartedAt: string | null;
   // پنجرهٔ تأیید تحویل (فقط برای ارسال با پیک)
   confirmMinutes: number | null;
   confirmStartedAt: string | null;
@@ -49,8 +51,24 @@ function makeCode(): string {
   return `H${randomInt(10000, 100000)}`;
 }
 
+// زمان‌های پیشنهادی برآورد آماده‌سازی و تحویل (دقیقه)
+export const ESTIMATED_TIME_CHOICES = [15, 30, 45, 60, 75, 90] as const;
+
 // زمان‌های پیشنهادی پنجرهٔ تأیید تحویل (دقیقه)
 export const CONFIRM_WINDOW_CHOICES = [15, 30, 45, 60, 75] as const;
+
+function mapEta(o: Record<string, unknown>) {
+  return {
+    estimatedMinutes:
+      o.estimated_minutes === null || o.estimated_minutes === undefined
+        ? null
+        : Number(o.estimated_minutes),
+    estimatedStartedAt:
+      o.estimated_started_at === null || o.estimated_started_at === undefined
+        ? null
+        : String(o.estimated_started_at),
+  };
+}
 
 function mapConfirm(o: Record<string, unknown>) {
   return {
@@ -173,6 +191,7 @@ export async function getOrderByToken(token: string): Promise<StoredOrder | null
     paymentMethod: String(o.payment_method),
     status: String(o.status),
     createdAt: String(o.created_at),
+    ...mapEta(o),
     ...mapConfirm(o),
     items: items.rows.map((r) => ({
       itemId: String(r.item_id),
@@ -299,10 +318,70 @@ export async function getOrderCounts(): Promise<Record<OrderFilter, number>> {
   };
 }
 
+export async function approveOrder(id: number, minutes: number): Promise<boolean> {
+  if (
+    !Number.isInteger(id) ||
+    id < 1 ||
+    !ESTIMATED_TIME_CHOICES.includes(minutes as (typeof ESTIMATED_TIME_CHOICES)[number])
+  ) {
+    return false;
+  }
+  const c = await db();
+  const tx = await c.transaction("write");
+  const now = new Date().toISOString();
+  try {
+    const current = await tx.execute({
+      sql: "SELECT status FROM orders WHERE id = ?",
+      args: [id],
+    });
+    if (current.rows.length === 0 || String(current.rows[0].status) !== "new") {
+      await tx.rollback();
+      return false;
+    }
+    const updated = await tx.execute({
+      sql: "UPDATE orders SET status = 'preparing', estimated_minutes = ?, estimated_started_at = ? WHERE id = ? AND status = 'new'",
+      args: [minutes, now, id],
+    });
+    if (updated.rowsAffected === 0) {
+      await tx.rollback();
+      return false;
+    }
+    await tx.execute({
+      sql: "INSERT INTO order_events (order_id, status, at) VALUES (?, 'preparing', ?)",
+      args: [id, now],
+    });
+    await tx.commit();
+    return true;
+  } catch (error) {
+    await tx.rollback().catch(() => {});
+    throw error;
+  } finally {
+    tx.close();
+  }
+}
+
+export async function updateOrderEstimate(id: number, minutes: number): Promise<boolean> {
+  if (
+    !Number.isInteger(id) ||
+    id < 1 ||
+    !ESTIMATED_TIME_CHOICES.includes(minutes as (typeof ESTIMATED_TIME_CHOICES)[number])
+  ) {
+    return false;
+  }
+  const c = await db();
+  const result = await c.execute({
+    sql: "UPDATE orders SET estimated_minutes = ? WHERE id = ? AND estimated_started_at IS NOT NULL AND status NOT IN ('done', 'cancelled')",
+    args: [minutes, id],
+  });
+  return result.rowsAffected > 0;
+}
+
 export async function setOrderStatus(id: number, status: string): Promise<void> {
   const c = await db();
   const cur = await c.execute({ sql: "SELECT status FROM orders WHERE id = ?", args: [id] });
   if (cur.rows.length === 0 || String(cur.rows[0].status) === status) return;
+  // سفارش جدید فقط از مسیر تأیید همراه با ثبت زمان تخمینی قابل پذیرش است.
+  if (String(cur.rows[0].status) === "new" && status !== "cancelled") return;
   await c.batch(
     [
       { sql: "UPDATE orders SET status = ? WHERE id = ?", args: [status, id] },

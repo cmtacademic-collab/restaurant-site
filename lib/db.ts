@@ -43,6 +43,8 @@ const SCHEMA = [
     payment_method TEXT NOT NULL DEFAULT 'cod',
     status TEXT NOT NULL DEFAULT 'new',
     created_at TEXT NOT NULL,
+    estimated_minutes INTEGER,
+    estimated_started_at TEXT,
     confirm_minutes INTEGER,
     confirm_started_at TEXT,
     extend_count INTEGER NOT NULL DEFAULT 0,
@@ -95,6 +97,8 @@ const SCHEMA = [
 // ستون‌های پنجرهٔ تأیید تحویل برای دیتابیس‌های ساخته‌شده قبل از این قابلیت
 async function ensureOrderColumns(c: Client) {
   for (const col of [
+    "estimated_minutes INTEGER",
+    "estimated_started_at TEXT",
     "confirm_minutes INTEGER",
     "confirm_started_at TEXT",
     "extend_count INTEGER NOT NULL DEFAULT 0",
