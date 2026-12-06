@@ -83,6 +83,14 @@ const SCHEMA = [
     status TEXT NOT NULL,
     at TEXT NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS order_reports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL REFERENCES orders(id),
+    report_type TEXT NOT NULL,
+    message TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    resolved_at TEXT
+  )`,
   `CREATE TABLE IF NOT EXISTS settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
