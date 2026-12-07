@@ -10,7 +10,7 @@ export async function notReceivedAction(formData: FormData): Promise<void> {
   const id = Number(formData.get("id"));
   if (!Number.isInteger(id) || id < 1) return;
   // شرط «فقط بعد از پایان پنجره» خودش در markOrderNotReceived روی دیتابیس چک می‌شود
-  await markOrderNotReceived(id);
+  await markOrderNotReceived(id, token);
   revalidatePath(`/order/${token}`);
 }
 
