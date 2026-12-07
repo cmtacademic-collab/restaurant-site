@@ -1,3 +1,7 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
 import {
   extendConfirmAction,
   startConfirmAction,
@@ -11,8 +15,6 @@ function label(min: number): string {
   return `${formatNumber(min)} دقیقه`;
 }
 
-// کنترل پنجرهٔ تأیید تحویل در پنل ادمین.
-// اگر پنجره شروع نشده: انتخاب زمان برای شروع. اگر شروع شده: نمایش زمان مانده و تمدید.
 export default function DeliveryConfirmAdmin({
   id,
   startedAt,
@@ -20,7 +22,6 @@ export default function DeliveryConfirmAdmin({
   extendCount,
   notReceived,
   confirmed,
-  orderDone,
 }: {
   id: number;
   startedAt: string | null;
@@ -30,6 +31,25 @@ export default function DeliveryConfirmAdmin({
   confirmed: boolean;
   orderDone: boolean;
 }) {
+  const [now, setNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    const update = () => setNow(Date.now());
+
+    update();
+    const timer = setInterval(update, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  const deadline =
+    startedAt !== null && minutes !== null
+      ? new Date(startedAt).getTime() + minutes * 60_000
+      : null;
+
+  const expired =
+    deadline !== null && now !== null && deadline <= now;
+
   if (confirmed) {
     return (
       <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800">
@@ -45,6 +65,7 @@ export default function DeliveryConfirmAdmin({
           بعد از دادن سفارش به پیک، یک زمان برای شمارندهٔ مشتری انتخاب کن. مشتری شمارنده را می‌بیند و
           باید «تحویل گرفتم» بزند.
         </p>
+
         <div className="grid grid-cols-3 gap-2">
           {CHOICES.map((m) => (
             <form key={m} action={startConfirmAction}>
@@ -59,9 +80,6 @@ export default function DeliveryConfirmAdmin({
       </div>
     );
   }
-
-  const deadline = new Date(startedAt).getTime() + minutes * 60_000;
-  const expired = deadline <= Date.now();
 
   return (
     <div>
@@ -83,7 +101,8 @@ export default function DeliveryConfirmAdmin({
 
       <p className="mt-2 text-center text-xs text-muted">
         زمان داده‌شده: {label(minutes)}
-        {extendCount > 0 && ` · ${formatNumber(extendCount)} بار تمدید شده`}
+        {extendCount > 0 &&
+          ` · ${formatNumber(extendCount)} بار تمدید شده`}
       </p>
 
       <div className="mt-3">
@@ -91,6 +110,7 @@ export default function DeliveryConfirmAdmin({
           اگر مشکل حل شد یا خواستی زمان بدهی، زمان جدید انتخاب کن (شمارنده از حالا دوباره شروع
           می‌شود):
         </p>
+
         <div className="grid grid-cols-3 gap-2">
           {CHOICES.map((m) => (
             <form key={m} action={extendConfirmAction}>
