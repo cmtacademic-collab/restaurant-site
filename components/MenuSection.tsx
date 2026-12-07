@@ -126,11 +126,11 @@ export default function MenuSection() {
         <>
           <nav
             aria-label="دسته‌بندی منو"
-            className="sticky top-16 z-20 border-b border-border bg-white/95 shadow-sm backdrop-blur"
+            className="sticky top-16 z-20 border-b border-white/70 bg-white/85 shadow-[0_8px_24px_rgba(20,20,20,0.07)] backdrop-blur-xl"
           >
             <div
               ref={navRef}
-              className="scrollbar-hidden flex cursor-grab select-none gap-2 overflow-x-auto overscroll-x-contain px-4 py-3 active:cursor-grabbing"
+              className="category-nav-track scrollbar-hidden flex cursor-grab select-none touch-pan-x gap-2 overflow-x-auto overscroll-x-contain px-4 py-3.5 active:cursor-grabbing"
               onMouseDown={handleMouseDown}
               onMouseMove={handleMouseMove}
               onMouseUp={stopDragging}
@@ -147,10 +147,10 @@ export default function MenuSection() {
                     data-chip={cat.id}
                     aria-current={on ? "true" : undefined}
                     draggable={false}
-                    className={`shrink-0 rounded-full border px-4 py-2 text-sm font-bold transition-all duration-200 ${
+                    className={`shrink-0 rounded-full border px-4 py-2.5 text-sm font-bold transition-[transform,background-color,border-color,box-shadow] duration-300 ease-out ${
                       on
-                        ? "border-brand bg-brand text-on-brand shadow-md shadow-brand/20"
-                        : "border-border bg-surface text-foreground hover:border-brand/40 hover:bg-brand-soft"
+                        ? "border-brand bg-gradient-to-br from-brand to-brand-dark text-on-brand shadow-[0_5px_16px_rgba(214,64,43,0.28)] ring-2 ring-brand/10 -translate-y-0.5"
+                        : "border-transparent bg-white text-foreground shadow-[0_2px_9px_rgba(20,20,20,0.06)] hover:-translate-y-0.5 hover:border-brand/20 hover:bg-brand-soft hover:shadow-md"
                     }`}
                   >
                     {cat.title}
