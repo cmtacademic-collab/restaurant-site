@@ -23,8 +23,8 @@ function toItem(r: Record<string, unknown>): MenuItem {
 // خواندن مستقیم از دیتابیس (بدون کش). برای ادمین و ثبت سفارش.
 export async function listMenuFresh(): Promise<MenuCategory[]> {
   const c = await db();
-  const cats = await c.execute("SELECT id, title FROM categories ORDER BY sort, rowid");
-  const items = await c.execute("SELECT * FROM menu_items ORDER BY sort, rowid");
+  const cats = await c.execute("SELECT id, title FROM categories ORDER BY sort, id");
+  const items = await c.execute("SELECT * FROM menu_items ORDER BY sort, id");
   const byCat = new Map<string, MenuItem[]>();
   for (const r of items.rows) {
     const list = byCat.get(String(r.category_id)) ?? [];
@@ -167,7 +167,7 @@ async function swapSort(
   const c = await db();
   const rows = (
     await c.execute({
-      sql: `SELECT id, sort FROM ${table} ${groupWhere} ORDER BY sort, rowid`,
+      sql: `SELECT id, sort FROM ${table} ${groupWhere} ORDER BY sort, id`,
       args: groupArgs,
     })
   ).rows;
