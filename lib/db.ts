@@ -29,7 +29,7 @@ class Database {
     return run(this.pool, input);
   }
 
-  async batch(statements: Statement[]): Promise<void> {
+  async batch(statements: Statement[], _mode?: "write" | "read"): Promise<void> {
     const client = await this.pool.connect();
     try {
       await client.query("BEGIN");
@@ -43,7 +43,7 @@ class Database {
     }
   }
 
-  async transaction() {
+  async transaction(_mode?: "write" | "read") {
     const client = await this.pool.connect();
     await client.query("BEGIN");
     let finished = false;
