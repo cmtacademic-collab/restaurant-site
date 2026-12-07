@@ -517,14 +517,16 @@ export async function extendConfirmWindow(
   });
 }
 
-export async function markOrderNotReceived(id: number): Promise<boolean> {
+export async function markOrderNotReceived(id: number, token: string): Promise<boolean> {
+  // شناسه و توکن باید متعلق به یک سفارش باشند؛ دانستن ID به‌تنهایی مجوز تغییر سفارش نیست.
+  if (!Number.isInteger(id) || id < 1 || !/^[0-9a-f]{32}$/.test(token)) return false;
   const c = await db();
   const res = await c.execute({
     sql: `UPDATE orders SET not_received_at = ?
-          WHERE id = ? AND confirm_minutes IS NOT NULL AND not_received_at IS NULL
+          WHERE id = ? AND token = ? AND confirm_minutes IS NOT NULL AND not_received_at IS NULL
             AND status NOT IN ('done', 'cancelled')
             AND CAST(strftime('%s', confirm_started_at) AS INTEGER) + confirm_minutes * 60 <= CAST(strftime('%s', 'now') AS INTEGER)`,
-    args: [new Date().toISOString(), id],
+    args: [new Date().toISOString(), id, token],
   });
   return res.rowsAffected > 0;
 }
