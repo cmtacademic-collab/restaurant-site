@@ -22,6 +22,12 @@ export default function MenuSection() {
 
   const [active, setActive] = useState<string | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef({
+    isDown: false,
+    startX: 0,
+    startScrollLeft: 0,
+    moved: false,
+  });
 
   // دسته‌ای که الان در صفحه دیده می‌شود در نوار بالا پررنگ می‌شود
   useEffect(() => {
@@ -48,7 +54,7 @@ export default function MenuSection() {
     return () => observer.disconnect();
   }, [menu.length, searching]);
 
-  // چیپ فعال را داخل نوار افقی در دید نگه می‌دارد (بدون اسکرول کل صفحه)
+  // چیپ فعال را داخل نوار افقی در دید نگه می‌دارد
   useEffect(() => {
     const nav = navRef.current;
     if (!nav || !active) return;
@@ -57,6 +63,42 @@ export default function MenuSection() {
     const target = chip.offsetLeft - nav.clientWidth / 2 + chip.clientWidth / 2;
     nav.scrollTo({ left: target, behavior: "smooth" });
   }, [active]);
+
+  // جابه‌جایی با موس؛ در موبایل اسکرول لمسی خود مرورگر فعال می‌ماند
+  const handleMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    const nav = navRef.current;
+    if (!nav) return;
+    dragRef.current = {
+      isDown: true,
+      startX: event.clientX,
+      startScrollLeft: nav.scrollLeft,
+      moved: false,
+    };
+  };
+
+  const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    const nav = navRef.current;
+    if (!drag.isDown || !nav) return;
+    const distance = event.clientX - drag.startX;
+    if (Math.abs(distance) > 4) drag.moved = true;
+    if (drag.moved) {
+      event.preventDefault();
+      nav.scrollLeft = drag.startScrollLeft - distance;
+    }
+  };
+
+  const stopDragging = () => {
+    dragRef.current.isDown = false;
+  };
+
+  const preventDragClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!dragRef.current.moved) return;
+    event.preventDefault();
+    event.stopPropagation();
+    dragRef.current.moved = false;
+  };
 
   return (
     <section id="menu" className="scroll-mt-20">
@@ -79,56 +121,66 @@ export default function MenuSection() {
         </div>
       )}
 
-      {/* نوار دسته‌بندی؛ هنگام اسکرول بالای صفحه می‌چسبد */}
+      {/* نوار دسته‌بندی؛ بدون نوار اسکرول و قابل کشیدن با موس یا لمس */}
       {!searching && (
-      <>
-      <nav
-        aria-label="دسته‌بندی منو"
-        className="sticky top-16 z-20 border-b border-border bg-white/95 backdrop-blur"
-      >
-        <div ref={navRef} className="flex gap-2 overflow-x-auto px-4 py-3">
-          {menu.map((cat) => {
-            const on = active === cat.id;
-            return (
-              <a
-                key={cat.id}
-                href={`#cat-${cat.id}`}
-                data-chip={cat.id}
-                aria-current={on ? "true" : undefined}
-                className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition ${
-                  on
-                    ? "border-brand bg-brand text-on-brand"
-                    : "border-border bg-white text-foreground"
-                }`}
-              >
-                {cat.title}
-              </a>
-            );
-          })}
-        </div>
-      </nav>
-
-      <div className="space-y-9 px-4 pb-10 pt-6">
-        {menu.map((cat) => (
-          <div
-            key={cat.id}
-            id={`cat-${cat.id}`}
-            data-cat={cat.id}
-            className="scroll-mt-36"
+        <>
+          <nav
+            aria-label="دسته‌بندی منو"
+            className="sticky top-16 z-20 border-b border-border bg-white/95 shadow-sm backdrop-blur"
           >
-            <div className="mb-3 flex items-center gap-2">
-              <span aria-hidden className="h-5 w-1.5 rounded-full bg-brand" />
-              <h2 className="text-xl font-extrabold">{cat.title}</h2>
+            <div
+              ref={navRef}
+              className="scrollbar-hidden flex cursor-grab select-none gap-2 overflow-x-auto overscroll-x-contain px-4 py-3 active:cursor-grabbing"
+              onMouseDown={handleMouseDown}
+              onMouseMove={handleMouseMove}
+              onMouseUp={stopDragging}
+              onMouseLeave={stopDragging}
+              onClickCapture={preventDragClick}
+              onDragStart={(event) => event.preventDefault()}
+            >
+              {menu.map((cat) => {
+                const on = active === cat.id;
+                return (
+                  <a
+                    key={cat.id}
+                    href={`#cat-${cat.id}`}
+                    data-chip={cat.id}
+                    aria-current={on ? "true" : undefined}
+                    draggable={false}
+                    className={`shrink-0 rounded-full border px-4 py-2 text-sm font-bold transition-all duration-200 ${
+                      on
+                        ? "border-brand bg-brand text-on-brand shadow-md shadow-brand/20"
+                        : "border-border bg-surface text-foreground hover:border-brand/40 hover:bg-brand-soft"
+                    }`}
+                  >
+                    {cat.title}
+                  </a>
+                );
+              })}
             </div>
-            <div className="grid gap-3">
-              {cat.items.map((item) => (
-                <ProductCard key={item.id} item={item} />
-              ))}
-            </div>
+          </nav>
+
+          <div className="space-y-9 px-4 pb-10 pt-6">
+            {menu.map((cat) => (
+              <div
+                key={cat.id}
+                id={`cat-${cat.id}`}
+                data-cat={cat.id}
+                className="scroll-mt-36"
+              >
+                <div className="mb-3 flex items-center gap-2">
+                  <span aria-hidden className="h-5 w-1.5 rounded-full bg-brand" />
+                  <h2 className="text-xl font-extrabold">{cat.title}</h2>
+                </div>
+                <div className="grid gap-3">
+                  {cat.items.map((item) => (
+                    <ProductCard key={item.id} item={item} />
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      </>
+        </>
       )}
     </section>
   );

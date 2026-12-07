@@ -71,3 +71,14 @@ body {
   max-width: var(--app-width);
   margin-inline: auto;
 }
+
+
+/* نوار دسته‌بندی بدون اسکرول‌بار؛ حرکت افقی با لمس و کشیدن موس */
+.scrollbar-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
