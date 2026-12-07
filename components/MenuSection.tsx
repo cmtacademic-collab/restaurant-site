@@ -149,8 +149,8 @@ export default function MenuSection() {
                     draggable={false}
                     className={`shrink-0 rounded-full border px-4 py-2.5 text-sm font-bold transition-[transform,background-color,border-color,box-shadow] duration-300 ease-out ${
                       on
-                        ? "border-brand bg-brand text-on-brand shadow-md shadow-brand/20"
-                        : "border-border bg-surface text-foreground hover:border-brand/40 hover:bg-brand-soft"
+                        ? "border-brand bg-gradient-to-br from-brand to-brand-dark text-on-brand shadow-[0_5px_16px_rgba(214,64,43,0.28)] ring-2 ring-brand/10 -translate-y-0.5"
+                        : "border-transparent bg-white text-foreground shadow-[0_2px_9px_rgba(20,20,20,0.06)] hover:-translate-y-0.5 hover:border-brand/20 hover:bg-brand-soft hover:shadow-md"
                     }`}
                   >
                     {cat.title}
