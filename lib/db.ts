@@ -13,7 +13,7 @@ function getClient(): Client {
     let url = process.env.DATABASE_URL;
     const authToken = process.env.DATABASE_AUTH_TOKEN;
 
-    // در محیط production هرگز بی‌صدا به SQLite محلی و احتمالاً موقت برنگرد.
+    // در محیط production فقط دیتابیس میزبانی‌شده و دائمی مجاز است.
     if (!url && process.env.NODE_ENV === "production") {
       throw new Error("DATABASE_URL is required in production. Configure a persistent Turso database.");
     }
@@ -24,6 +24,9 @@ function getClient(): Client {
     }
 
     const isRemote = url.startsWith("libsql://") || url.startsWith("https://");
+    if (process.env.NODE_ENV === "production" && !isRemote) {
+      throw new Error("Production requires a remote persistent libSQL/Turso DATABASE_URL.");
+    }
     if (isRemote && !authToken) {
       throw new Error("DATABASE_AUTH_TOKEN is required for a remote libSQL/Turso database.");
     }
