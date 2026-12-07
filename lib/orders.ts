@@ -148,7 +148,7 @@ export async function createOrder(
         sql: `INSERT INTO orders
           (code, token, customer_id, customer_name, customer_phone, type, address, note,
            subtotal, delivery_fee, total, payment_method, status, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'cod', 'new', ?)`,
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'cod', 'new', ?) RETURNING id`,
         args: [
           code,
           token,
@@ -164,7 +164,7 @@ export async function createOrder(
           now,
         ],
       });
-      const orderId = Number(inserted.lastInsertRowid);
+      const orderId = Number(inserted.rows[0].id);
       await tx.execute({
         sql: "INSERT INTO order_events (order_id, status, at) VALUES (?, 'new', ?)",
         args: [orderId, now],
@@ -182,8 +182,8 @@ export async function createOrder(
     } catch (err) {
       await tx.rollback().catch(() => {});
       // اگر کد تکراری بود دوباره با کد دیگر تلاش می‌کنیم
-      const msg = err instanceof Error ? err.message : "";
-      if (msg.includes("UNIQUE") && msg.includes("orders.code")) continue;
+      const pgError = err as { code?: string; constraint?: string };
+      if (pgError.code === "23505" && pgError.constraint === "orders_code_key") continue;
       throw err;
     } finally {
       tx.close();
@@ -525,7 +525,7 @@ export async function markOrderNotReceived(id: number, token: string): Promise<b
     sql: `UPDATE orders SET not_received_at = ?
           WHERE id = ? AND token = ? AND confirm_minutes IS NOT NULL AND not_received_at IS NULL
             AND status NOT IN ('done', 'cancelled')
-            AND CAST(strftime('%s', confirm_started_at) AS INTEGER) + confirm_minutes * 60 <= CAST(strftime('%s', 'now') AS INTEGER)`,
+            AND CAST(confirm_started_at AS TIMESTAMPTZ) + confirm_minutes * INTERVAL '1 minute' <= NOW()`,
     args: [new Date().toISOString(), id, token],
   });
   return res.rowsAffected > 0;
@@ -561,7 +561,7 @@ export async function getUnconfirmedCount(): Promise<number> {
   const res = await c.execute(
     `SELECT COUNT(*) AS n FROM orders
      WHERE status = 'on_the_way' AND not_received_at IS NULL AND confirm_minutes IS NOT NULL
-       AND CAST(strftime('%s', confirm_started_at) AS INTEGER) + confirm_minutes * 60 <= CAST(strftime('%s', 'now') AS INTEGER)`,
+       AND CAST(confirm_started_at AS TIMESTAMPTZ) + confirm_minutes * INTERVAL '1 minute' <= NOW()`,
   );
   return Number(res.rows[0].n);
 }
@@ -581,7 +581,7 @@ export async function getNotReceivedOrders(): Promise<{ id: number; code: string
 export async function getPollInfo(): Promise<{ newCount: number; lastId: number }> {
   const c = await db();
   const res = await c.execute(
-    "SELECT COALESCE(MAX(id), 0) AS last_id, COALESCE(SUM(status = 'new'), 0) AS n FROM orders",
+    "SELECT COALESCE(MAX(id), 0) AS last_id, COUNT(*) FILTER (WHERE status = 'new') AS n FROM orders",
   );
   return { newCount: Number(res.rows[0].n), lastId: Number(res.rows[0].last_id) };
 }
