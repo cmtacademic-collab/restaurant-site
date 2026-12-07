@@ -1,5 +1,4 @@
 import { siteConfig } from "@/config/site";
-import DeliveryModeToggle from "./DeliveryModeToggle";
 import OpenStatus from "./OpenStatus";
 
 export default function Hero() {
@@ -24,11 +23,6 @@ export default function Hero() {
             {siteConfig.tagline}
           </p>
         </div>
-      </div>
-
-      {/* انتخاب نحوهٔ دریافت؛ کمی روی بنر می‌افتد */}
-      <div className="relative z-10 mx-4 -mt-10 rounded-2xl border border-border bg-white p-3 shadow-md">
-        <DeliveryModeToggle />
       </div>
     </section>
   );
