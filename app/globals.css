@@ -73,7 +73,13 @@ body {
 }
 
 
-/* نوار دسته‌بندی بدون اسکرول‌بار؛ حرکت افقی با لمس و کشیدن موس */
+/* نوار دسته‌بندی: اسکرول لمسی روان، بدون اسکرول‌بار و بدون تأخیر هنگام کشیدن با موس */
+.category-nav-track {
+  scroll-behavior: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
 .scrollbar-hidden {
   scrollbar-width: none;
   -ms-overflow-style: none;
