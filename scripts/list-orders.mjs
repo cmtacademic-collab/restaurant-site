@@ -1,5 +1,5 @@
 
-// نمایش آخرین سفارش‌ها در ترمینال: node scripts/list-orders.mjs
+// نمایش آخرین سفارش‌ها در ترمینال: node --env-file=.env scripts/list-orders.mjs
 
 import pg from "pg";
 
