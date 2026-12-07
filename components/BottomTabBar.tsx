@@ -8,8 +8,7 @@ import { formatNumber } from "@/lib/format";
 import { lastOrderStore } from "@/lib/last-order-store";
 import { useCart, useCartDrawer } from "@/lib/use-cart";
 
-// نوار تب پایین (مثل اپ): خانه، سبد، سفارش من، تماس.
-// در صفحهٔ ثبت سفارش نمایش داده نمی‌شود (آنجا نوار ثابت خودش را دارد).
+// نوار تب پایین با ظاهر شناور و شیشه‌ای؛ در صفحهٔ ثبت سفارش نمایش داده نمی‌شود.
 const HIDDEN_ON = ["/checkout"];
 
 function toLatinDigits(s: string): string {
@@ -43,33 +42,35 @@ export default function BottomTabBar() {
   const onOrder = pathname.startsWith("/order/");
 
   const tab =
-    "relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-bold";
-  const on = "text-brand";
-  const off = "text-muted";
+    "group relative flex min-h-[62px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[20px] px-1.5 py-2 text-[10px] font-bold leading-tight transition-all duration-300 ease-out active:scale-[0.94]";
+  const activeTab =
+    "bg-white/90 text-brand shadow-[0_3px_14px_rgba(30,35,45,0.09),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-white/90";
+  const inactiveTab =
+    "text-muted hover:bg-white/55 hover:text-foreground";
 
   return (
     <nav
       aria-label="منوی اصلی"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-30"
     >
-      <div className="app-fixed pointer-events-auto relative border-t border-border bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(0_0_0/0.06)]">
+      <div className="app-fixed pointer-events-auto px-3 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-2">
         {hint && (
           <p
             role="status"
-            className="absolute inset-x-4 -top-12 rounded-xl bg-foreground px-4 py-2.5 text-center text-xs leading-6 text-white"
+            className="absolute inset-x-7 -top-11 rounded-2xl border border-white/60 bg-foreground/90 px-4 py-2.5 text-center text-xs leading-6 text-white shadow-xl backdrop-blur-xl"
           >
             هنوز سفارشی از این دستگاه ثبت نشده است.
           </p>
         )}
-        <div className="flex items-stretch">
+        <div className="relative flex items-stretch gap-1.5 rounded-[28px] border border-white/80 bg-white/75 p-1.5 shadow-[0_12px_36px_rgba(25,30,40,0.14),0_2px_8px_rgba(25,30,40,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-black/[0.035] backdrop-blur-2xl supports-[backdrop-filter]:bg-white/65">
           <Link
             href="/"
             prefetch={false}
             aria-current={onHome ? "page" : undefined}
-            className={`${tab} ${onHome ? on : off}`}
+            className={`${tab} ${onHome ? activeTab : inactiveTab}`}
           >
-            <Icon name="home" />
-            خانه
+            <Icon name="home" active={onHome} />
+            <span>خانه</span>
           </Link>
 
           <button
@@ -78,20 +79,22 @@ export default function BottomTabBar() {
               count > 0 && !onCart ? setOpen(true) : router.push("/cart")
             }
             aria-current={onCart ? "page" : undefined}
-            className={`${tab} ${onCart ? on : off}`}
+            className={`${tab} ${onCart ? activeTab : inactiveTab}`}
           >
             <span className="relative">
-              <Icon name="cart" />
+              <Icon name="cart" active={onCart} />
               {count > 0 && (
-                <span className="absolute -end-2.5 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] leading-none text-on-brand">
+                <span className="absolute -end-3 -top-2 grid h-[17px] min-w-[17px] place-items-center rounded-full border-2 border-white bg-brand px-1 text-[9px] font-extrabold leading-none text-on-brand shadow-sm">
                   {formatNumber(count)}
                 </span>
               )}
             </span>
             {count > 0 ? (
-              <span className="text-brand">{formatNumber(subtotal)}</span>
+              <span className="max-w-full truncate text-[9px] tabular-nums text-brand">
+                {formatNumber(subtotal)}
+              </span>
             ) : (
-              "سبد خرید"
+              <span>سبد خرید</span>
             )}
           </button>
 
@@ -99,25 +102,28 @@ export default function BottomTabBar() {
             <Link
               href={`/order/${lastOrder}`}
               aria-current={onOrder ? "page" : undefined}
-              className={`${tab} ${onOrder ? on : off}`}
+              className={`${tab} ${onOrder ? activeTab : inactiveTab}`}
             >
-              <Icon name="receipt" />
-              سفارش من
+              <Icon name="receipt" active={onOrder} />
+              <span>سفارش من</span>
             </Link>
           ) : (
             <button
               type="button"
               onClick={() => setHint(true)}
-              className={`${tab} ${off}`}
+              className={`${tab} ${inactiveTab}`}
             >
               <Icon name="receipt" />
-              سفارش من
+              <span>سفارش من</span>
             </button>
           )}
 
-          <a href={`tel:${toLatinDigits(siteConfig.phone)}`} className={`${tab} ${off}`}>
+          <a
+            href={`tel:${toLatinDigits(siteConfig.phone)}`}
+            className={`${tab} ${inactiveTab}`}
+          >
             <Icon name="phone" />
-            تماس
+            <span>تماس</span>
           </a>
         </div>
       </div>
@@ -125,17 +131,24 @@ export default function BottomTabBar() {
   );
 }
 
-function Icon({ name }: { name: "home" | "cart" | "receipt" | "phone" }) {
+function Icon({
+  name,
+  active = false,
+}: {
+  name: "home" | "cart" | "receipt" | "phone";
+  active?: boolean;
+}) {
   const common = {
-    width: 24,
-    height: 24,
+    width: 22,
+    height: 22,
     viewBox: "0 0 24 24",
     fill: "none",
     stroke: "currentColor",
-    strokeWidth: 1.8,
+    strokeWidth: 1.75,
     strokeLinecap: "round" as const,
     strokeLinejoin: "round" as const,
     "aria-hidden": true,
+    className: `transition-transform duration-300 ${active ? "-translate-y-0.5 scale-105" : "group-hover:-translate-y-0.5"}`,
   };
   if (name === "home")
     return (
