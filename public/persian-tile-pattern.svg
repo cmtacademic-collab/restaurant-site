@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+<rect width="180" height="180" fill="#ead9b5"/>
+<rect x="5" y="5" width="170" height="170" rx="8" fill="#2b236e" stroke="#d7b76c" stroke-width="3"/>
+<rect x="13" y="13" width="154" height="154" rx="5" fill="#45aaa4" stroke="#f0dfbd" stroke-width="3"/>
+<path d="M90 18 C112 42 138 42 162 90 C138 138 112 138 90 162 C68 138 42 138 18 90 C42 42 68 42 90 18Z" fill="#e8d7b7" stroke="#171b58" stroke-width="5"/>
+<path d="M90 31 C104 54 126 67 149 90 C126 113 104 126 90 149 C76 126 54 113 31 90 C54 67 76 54 90 31Z" fill="#4ab2ad" stroke="#25206b" stroke-width="5"/>
+<g fill="#e4c28a" stroke="#211d60" stroke-width="4">
+<path d="M90 45 C100 61 100 72 90 82 C80 72 80 61 90 45Z"/>
+<path d="M135 90 C119 100 108 100 98 90 C108 80 119 80 135 90Z"/>
+<path d="M90 135 C80 119 80 108 90 98 C100 108 100 119 90 135Z"/>
+<path d="M45 90 C61 80 72 80 82 90 C72 100 61 100 45 90Z"/>
+</g>
+<g fill="#d64a3b" stroke="#25206b" stroke-width="3">
+<circle cx="90" cy="90" r="13"/>
+<circle cx="90" cy="24" r="5"/><circle cx="156" cy="90" r="5"/><circle cx="90" cy="156" r="5"/><circle cx="24" cy="90" r="5"/>
+</g>
+<g fill="none" stroke="#f2d89e" stroke-width="3">
+<path d="M20 20 Q45 20 45 45 Q20 45 20 20Z M160 20 Q135 20 135 45 Q160 45 160 20Z M20 160 Q45 160 45 135 Q20 135 20 160Z M160 160 Q135 160 135 160 Q160 135 160 160Z"/>
+</g>
+</svg>
