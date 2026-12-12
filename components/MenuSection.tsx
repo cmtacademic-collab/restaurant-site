@@ -29,29 +29,39 @@ export default function MenuSection() {
     moved: false,
   });
 
-  // دسته‌ای که الان در صفحه دیده می‌شود در نوار بالا پررنگ می‌شود
+  // دستهٔ فعال را بر اساس نزدیک‌ترین بخش به ابتدای ناحیهٔ قابل‌مشاهده تعیین می‌کنیم.
+  // این روش برخلاف IntersectionObserver هنگام عبور سریع از بخش‌ها، دسته‌ای را جا نمی‌اندازد.
   useEffect(() => {
     if (menu.length === 0 || searching) return;
-    const visible = new Map<string, number>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          const id = e.target.getAttribute("data-cat") ?? "";
-          if (e.isIntersecting) visible.set(id, e.boundingClientRect.top);
-          else visible.delete(id);
+
+    const updateActiveCategory = () => {
+      const sections = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-cat]"),
+      );
+      if (sections.length === 0) return;
+
+      const activationLine = 190;
+      let current = sections[0];
+
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= activationLine) {
+          current = section;
+        } else {
+          break;
         }
-        if (visible.size > 0) {
-          const top = [...visible.entries()].sort((a, b) => a[1] - b[1])[0][0];
-          setActive(top);
-        }
-      },
-      // ناحیهٔ بالای صفحه (زیر هدر و نوار دسته‌ها) را مبنا می‌گیریم
-      { rootMargin: "-130px 0px -65% 0px" },
-    );
-    document
-      .querySelectorAll<HTMLElement>("[data-cat]")
-      .forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      }
+
+      const id = current.getAttribute("data-cat");
+      if (id) setActive(id);
+    };
+
+    updateActiveCategory();
+    window.addEventListener("scroll", updateActiveCategory, { passive: true });
+    window.addEventListener("resize", updateActiveCategory);
+    return () => {
+      window.removeEventListener("scroll", updateActiveCategory);
+      window.removeEventListener("resize", updateActiveCategory);
+    };
   }, [menu.length, searching]);
 
   // چیپ فعال را داخل نوار افقی در دید نگه می‌دارد
