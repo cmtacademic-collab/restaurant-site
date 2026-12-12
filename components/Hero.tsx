@@ -4,7 +4,7 @@ import OpenStatus from "./OpenStatus";
 export default function Hero() {
   return (
     <section className="bg-[#f4f1e9] px-1.5 pt-1.5">
-      <div className="relative isolate overflow-hidden rounded-b-[2rem] rounded-t-[1.65rem] border border-[#ded8ca] bg-[#eee9df] px-5 pb-9 pt-7 text-[#173f3b] shadow-[0_10px_28px_rgba(35,63,57,0.08)] sm:px-7">
+      <div className="relative isolate overflow-hidden rounded-b-[2rem] rounded-t-[1.65rem] border border-[#ded8ca] bg-[#eee9df] px-5 pb-4 pt-4 text-[#173f3b] shadow-[0_10px_28px_rgba(35,63,57,0.08)] sm:px-7">
         {/* نقش هندسی بسیار ظریف با الهام از گره‌چینی ایرانی */}
         <div
           aria-hidden
@@ -19,8 +19,8 @@ export default function Hero() {
           className="pointer-events-none absolute -start-20 -bottom-28 -z-10 h-60 w-60 rounded-full bg-[#d5c9b5]/55 blur-2xl"
         />
 
-        <div className="relative flex min-h-[150px] flex-col items-start">
-          <div className="mb-5 flex w-full items-center justify-between gap-3">
+        <div className="relative flex flex-col items-start">
+          <div className="mb-1 flex w-full items-center justify-between gap-3">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#2b7469]/20 bg-white/65 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-[#245b54] shadow-sm backdrop-blur-sm">
               <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#bd7658]" />
               طعم خوب، حال خوب
@@ -32,14 +32,14 @@ export default function Hero() {
 
           <h1
             dir="rtl"
-            className="font-iran-nastaliq block w-full text-right text-[2.5rem] font-normal leading-[3.35] tracking-normal text-[#245b54] sm:text-[2.8rem]"
+            className="font-iran-nastaliq block w-full text-right text-[2.5rem] font-normal leading-[2.45] tracking-normal text-[#245b54] sm:text-[2.8rem]"
           >
             رستوران {siteConfig.name}
           </h1>
-          <p className="mt-2 max-w-[23rem] text-[13px] font-medium leading-7 text-[#53645d] sm:text-sm">
+          <p className="mt-1 max-w-[23rem] text-[13px] font-medium leading-7 text-[#53645d] sm:text-sm">
             {siteConfig.tagline}
           </p>
-          <div aria-hidden className="mt-4 flex items-center gap-1.5">
+          <div aria-hidden className="mt-2 flex items-center gap-1.5">
             <span className="h-1 w-8 rounded-full bg-[#b86c50]" />
             <span className="h-1 w-3 rounded-full bg-[#2b7469]/35" />
             <span className="h-1 w-1 rounded-full bg-[#2b7469]/25" />
