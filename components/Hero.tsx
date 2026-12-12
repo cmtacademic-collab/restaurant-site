@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 
@@ -34,14 +35,6 @@ export default function Hero() {
             </Link>
           </div>
 
-          <div className="my-1 flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border border-[#2b7469]/15 bg-white/85 p-1 shadow-sm sm:h-28 sm:w-28">
-            <iframe
-              src="/hormozan-logo.pdf#toolbar=0&navpanes=0&scrollbar=0"
-              title="لوگوی رستوران هرمزان"
-              className="h-full w-full border-0"
-            />
-          </div>
-
           <h1
             dir="rtl"
             className="font-iran-nastaliq block w-full text-center text-[2.8rem] font-normal leading-[2.45] tracking-normal text-[#245b54] sm:text-[3.1rem]"
@@ -51,7 +44,17 @@ export default function Hero() {
           <p className="mt-1 max-w-[23rem] text-center text-[13px] font-medium leading-7 text-[#53645d] sm:text-sm">
             {siteConfig.tagline}
           </p>
-          <div aria-hidden className="mt-2 flex items-center gap-1.5">
+          <div className="mt-2 flex h-20 w-full items-center justify-center sm:h-24">
+            <Image
+              src="/hormozan-logo.png"
+              alt="نشان رستوران هرمزان"
+              width={220}
+              height={220}
+              className="h-20 w-20 object-contain sm:h-24 sm:w-24"
+              priority
+            />
+          </div>
+          <div aria-hidden className="mt-1 flex items-center gap-1.5">
             <span className="h-1 w-8 rounded-full bg-[#b86c50]" />
             <span className="h-1 w-3 rounded-full bg-[#2b7469]/35" />
             <span className="h-1 w-1 rounded-full bg-[#2b7469]/25" />
