@@ -19,7 +19,7 @@ export default function Hero() {
           className="pointer-events-none absolute -start-20 -bottom-28 -z-10 h-60 w-60 rounded-full bg-[#d5c9b5]/55 blur-2xl"
         />
 
-        <div className="relative flex flex-col items-start">
+        <div className="relative flex flex-col items-center">
           <div className="mb-1 flex w-full items-center justify-between gap-3">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#2b7469]/20 bg-white/65 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-[#245b54] shadow-sm backdrop-blur-sm">
               <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#bd7658]" />
@@ -34,13 +34,21 @@ export default function Hero() {
             </Link>
           </div>
 
+          <div className="my-1 flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border border-[#2b7469]/15 bg-white/85 p-1 shadow-sm sm:h-28 sm:w-28">
+            <iframe
+              src="/hormozan-logo.pdf#toolbar=0&navpanes=0&scrollbar=0"
+              title="لوگوی رستوران هرمزان"
+              className="h-full w-full border-0"
+            />
+          </div>
+
           <h1
             dir="rtl"
             className="font-iran-nastaliq block w-full text-center text-[2.8rem] font-normal leading-[2.45] tracking-normal text-[#245b54] sm:text-[3.1rem]"
           >
             رستوران {siteConfig.name}
           </h1>
-          <p className="mt-1 max-w-[23rem] text-[13px] font-medium leading-7 text-[#53645d] sm:text-sm">
+          <p className="mt-1 max-w-[23rem] text-center text-[13px] font-medium leading-7 text-[#53645d] sm:text-sm">
             {siteConfig.tagline}
           </p>
           <div aria-hidden className="mt-2 flex items-center gap-1.5">
