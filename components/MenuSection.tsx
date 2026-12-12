@@ -40,7 +40,7 @@ export default function MenuSection() {
       );
       if (sections.length === 0) return;
 
-      const activationLine = 190;
+      const activationLine = Math.min(Math.max(window.innerHeight * 0.6, 240), 520);
       let current = sections[0];
 
       for (const section of sections) {
