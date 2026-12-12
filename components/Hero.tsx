@@ -35,16 +35,7 @@ export default function Hero() {
             </Link>
           </div>
 
-          <h1
-            dir="rtl"
-            className="font-iran-nastaliq block w-full text-center text-[2.8rem] font-normal leading-[2.45] tracking-normal text-[#245b54] sm:text-[3.1rem]"
-          >
-            رستوران {siteConfig.name}
-          </h1>
-          <p className="mt-1 max-w-[23rem] text-center text-[13px] font-medium leading-7 text-[#53645d] sm:text-sm">
-            {siteConfig.tagline}
-          </p>
-          <div className="mt-2 flex h-20 w-full items-center justify-center sm:h-24">
+          <div className="my-1 flex h-20 w-full items-center justify-center sm:h-24">
             <Image
               src="/hormozan-logo.png"
               alt="نشان رستوران هرمزان"
@@ -54,7 +45,16 @@ export default function Hero() {
               priority
             />
           </div>
-          <div aria-hidden className="mt-1 flex items-center gap-1.5">
+          <h1
+            dir="rtl"
+            className="font-iran-nastaliq block w-full text-center text-[2.8rem] font-normal leading-[2.45] tracking-normal text-[#245b54] sm:text-[3.1rem]"
+          >
+            رستوران {siteConfig.name}
+          </h1>
+          <p className="mt-1 max-w-[23rem] text-center text-[13px] font-medium leading-7 text-[#53645d] sm:text-sm">
+            {siteConfig.tagline}
+          </p>
+          <div aria-hidden className="mt-2 flex items-center gap-1.5">
             <span className="h-1 w-8 rounded-full bg-[#b86c50]" />
             <span className="h-1 w-3 rounded-full bg-[#2b7469]/35" />
             <span className="h-1 w-1 rounded-full bg-[#2b7469]/25" />
