@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Info } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import OpenStatus from "./OpenStatus";
 
@@ -25,8 +27,13 @@ export default function Hero() {
               <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#bd7658]" />
               طعم خوب، حال خوب
             </span>
-            <div className="rounded-full border border-[#2b7469]/20 bg-white/75 p-1 shadow-sm">
-              <OpenStatus />
+            <div className="flex items-center gap-2">
+              <Link href="/info" aria-label="اطلاعات رستوران" title="اطلاعات رستوران" className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#2b7469]/25 bg-white/80 text-[#245b54] shadow-sm transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245b54]">
+                <Info size={17} strokeWidth={2} />
+              </Link>
+              <div className="rounded-full border border-[#2b7469]/20 bg-white/75 p-1 shadow-sm">
+                <OpenStatus />
+              </div>
             </div>
           </div>
 
