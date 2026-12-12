@@ -8,7 +8,9 @@ import ClearCartOnMount from "@/components/ClearCartOnMount";
 import CopyCode from "@/components/CopyCode";
 import DeliveryConfirm from "@/components/DeliveryConfirm";
 import OrderTimeline from "@/components/OrderTimeline";
-import OrderIssueReport from "@/components/OrderIssueReport";\nimport OrderActions from "@/components/OrderActions";\nimport OrderReview from "@/components/OrderReview";
+import OrderIssueReport from "@/components/OrderIssueReport";
+import OrderActions from "@/components/OrderActions";
+import OrderReview from "@/components/OrderReview";
 import RememberOrder from "@/components/RememberOrder";
 import { siteConfig } from "@/config/site";
 import { formatNumber, formatPrice } from "@/lib/format";
@@ -83,7 +85,8 @@ async function OrderDetails({
     <>
       {justPlaced && <ClearCartOnMount />}
 
-      <RememberOrder token={token} />\n      <OrderActions items={order.items.map((item) => ({ id: item.itemId, qty: item.qty }))} type={order.type as "delivery" | "pickup"} />
+      <RememberOrder token={token} />
+      <OrderActions items={order.items.map((item) => ({ id: item.itemId, qty: item.qty }))} type={order.type as "delivery" | "pickup"} />
       {isActive && <AutoRefresh seconds={20} />}
 
       <div className="rounded-2xl border border-border bg-white p-5 text-center">
@@ -146,7 +149,8 @@ async function OrderDetails({
             </div>
           </>
         )}
-        {!cancelled && <OrderIssueReport token={token} />}\n        {order.status === "done" && <OrderReview token={token} review={order.review} />}
+        {!cancelled && <OrderIssueReport token={token} />}
+        {order.status === "done" && <OrderReview token={token} review={order.review} />}
         {order.reports.length > 0 && (
           <div className="mt-4 rounded-xl border border-border p-3 text-right">
             <h2 className="font-bold">گزارش‌های ثبت‌شدهٔ شما</h2>

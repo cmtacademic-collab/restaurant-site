@@ -71,7 +71,8 @@ export type StoredOrder = {
   confirmedAt: string | null;
   items: { itemId: string; name: string; price: number; qty: number }[];
   events: OrderEvent[];
-  reports: OrderReport[];\n  review: { rating: number; message: string; createdAt: string } | null;
+  reports: OrderReport[];
+  review: { rating: number; message: string; createdAt: string } | null;
 };
 
 function makeCode(): string {
@@ -239,7 +240,8 @@ export async function getOrderByToken(
       qty: Number(r.qty),
     })),
     events: await getEvents(Number(o.id)),
-    reports: await getOrderReports(Number(o.id)),\n    review: await getOrderReview(Number(o.id)),
+    reports: await getOrderReports(Number(o.id)),
+    review: await getOrderReview(Number(o.id)),
   };
 }
 
