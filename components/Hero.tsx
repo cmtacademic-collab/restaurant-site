@@ -30,8 +30,11 @@ export default function Hero() {
             </div>
           </div>
 
-          <h1 className="text-[1.8rem] font-black leading-[1.45] tracking-tight text-[#173f3b] sm:text-3xl">
-            رستوران {siteConfig.name}
+          <h1 className="flex flex-wrap items-baseline gap-x-2 text-[1.8rem] font-black leading-[1.65] tracking-tight text-[#173f3b] sm:text-3xl">
+            <span>رستوران</span>
+            <span className="font-nastaliq text-[1.2em] font-bold leading-[1.8] tracking-normal text-[#245b54]">
+              {siteConfig.name}
+            </span>
           </h1>
           <p className="mt-2 max-w-[23rem] text-[13px] font-medium leading-7 text-[#53645d] sm:text-sm">
             {siteConfig.tagline}
