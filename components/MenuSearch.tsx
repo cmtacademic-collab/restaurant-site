@@ -23,10 +23,10 @@ export default function MenuSearch({
       {value === "" && (
         <span
           aria-hidden
-          className="pointer-events-none relative flex items-center gap-1.5 ps-5 text-sm text-muted"
+          className="pointer-events-none relative flex items-center gap-2 ps-5 text-sm leading-none text-[#a3a3a3]"
         >
           جستجو در
-          <span className="font-iran-nastaliq text-gold inline-block pb-2 pt-1 text-[1.35rem] leading-[2.1]">
+          <span className="font-iran-nastaliq inline-flex items-center text-[1.35rem] leading-[1.5] text-[#a3a3a3]">
             {siteConfig.name}
           </span>
         </span>
