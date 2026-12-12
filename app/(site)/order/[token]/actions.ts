@@ -6,7 +6,7 @@ import {
   confirmOrderReceived,
   createOrderReport,
   getOrderByToken,
-  markOrderNotReceived,
+  markOrderNotReceived,\n  saveOrderReview,
 } from "@/lib/orders";
 
 // مشتری «تحویل نگرفتم» زد؛ برای رستوران ثبت می‌شود.
@@ -50,5 +50,14 @@ export async function confirmReceivedAction(
 
   await confirmOrderReceived(token);
 
+  revalidatePath(`/order/${token}`);
+}
+
+export async function submitOrderReviewAction(formData: FormData): Promise<void> {
+  const token = String(formData.get("token") ?? "");
+  const rating = Number(formData.get("rating"));
+  const message = String(formData.get("message") ?? "");
+  if (!/^[0-9a-f]{32}$/.test(token)) return;
+  await saveOrderReview(token, rating, message);
   revalidatePath(`/order/${token}`);
 }

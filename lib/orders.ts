@@ -71,7 +71,7 @@ export type StoredOrder = {
   confirmedAt: string | null;
   items: { itemId: string; name: string; price: number; qty: number }[];
   events: OrderEvent[];
-  reports: OrderReport[];
+  reports: OrderReport[];\n  review: { rating: number; message: string; createdAt: string } | null;
 };
 
 function makeCode(): string {
@@ -239,8 +239,39 @@ export async function getOrderByToken(
       qty: Number(r.qty),
     })),
     events: await getEvents(Number(o.id)),
-    reports: await getOrderReports(Number(o.id)),
+    reports: await getOrderReports(Number(o.id)),\n    review: await getOrderReview(Number(o.id)),
   };
+}
+
+export async function getOrderReview(orderId: number): Promise<{ rating: number; message: string; createdAt: string } | null> {
+  const c = await db();
+  const result = await c.query(
+    "SELECT rating, message, created_at FROM order_reviews WHERE order_id = $1",
+    [orderId],
+  );
+  if (!result.rows.length) return null;
+  return {
+    rating: Number(result.rows[0].rating),
+    message: String(result.rows[0].message ?? ""),
+    createdAt: String(result.rows[0].created_at),
+  };
+}
+
+export async function saveOrderReview(token: string, rating: number, message: string): Promise<boolean> {
+  if (!/^[0-9a-f]{32}$/.test(token) || !Number.isInteger(rating) || rating < 1 || rating > 5) return false;
+  const cleanMessage = message.trim().slice(0, 1000);
+  if (cleanMessage.length > 1000) return false;
+  const c = await db();
+  const order = await c.query("SELECT id, status FROM orders WHERE token = $1", [token]);
+  if (!order.rows.length || String(order.rows[0].status) !== "done") return false;
+  await c.query(
+    `INSERT INTO order_reviews (order_id, rating, message, created_at)
+     VALUES ($1, $2, $3, $4)
+     ON CONFLICT (order_id) DO UPDATE
+     SET rating = EXCLUDED.rating, message = EXCLUDED.message, created_at = EXCLUDED.created_at`,
+    [Number(order.rows[0].id), rating, cleanMessage, new Date().toISOString()],
+  );
+  return true;
 }
 
 async function getOrderReports(orderId: number): Promise<OrderReport[]> {
