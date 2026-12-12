@@ -1,8 +1,9 @@
-import { saveSettingsAction, toggleClosedAction } from "./actions";
+import { saveSettingsAction, toggleClosedAction, saveSmsGatewayAction } from "./actions";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { requireAdmin } from "@/lib/admin-auth";
 import { DAY_NAMES, computeStoreState } from "@/lib/store-hours";
 import { getSettingsFresh } from "@/lib/store-settings";
+import { db } from "@/lib/db";
 
 const field =
   "w-full min-h-11 rounded-xl border border-border bg-white px-3 py-2 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft";
@@ -11,7 +12,16 @@ const SAVED_TEXT: Record<string, string> = {
   saved: "✅ تنظیمات ذخیره شد.",
   closed: "🔒 سفارش‌گیری بسته شد. مشتری‌ها دیگر نمی‌توانند سفارش ثبت کنند.",
   opened: "✅ سفارش‌گیری دوباره باز شد (طبق ساعت کاری).",
+  sms: "✅ تنظیمات پنل پیامکی ذخیره شد.",
 };
+
+const SMS_PROVIDERS = [
+  ["kavenegar", "کاوه‌نگار"],
+  ["melipayamak", "ملی‌پیامک"],
+  ["farazsms", "فراز اس‌ام‌اس"],
+  ["ippanel", "IPPanel"],
+  ["other", "سرویس دیگر"],
+] as const;
 
 export default async function AdminSettingsPage({ searchParams }: PageProps<"/admin/settings">) {
   await requireAdmin();
@@ -19,7 +29,12 @@ export default async function AdminSettingsPage({ searchParams }: PageProps<"/ad
   const savedRaw = Array.isArray(sp.saved) ? sp.saved[0] : sp.saved;
   const s = await getSettingsFresh();
   const state = computeStoreState(s);
-  // نمایش ۲۴:۰۰ در ورودی ساعت ممکن نیست؛ نیمه‌شب را ۰۰:۰۰ می‌نویسیم
+  const c = await db();
+  const smsResult = await c.query("SELECT value FROM settings WHERE key = $1", ["sms_gateway"]);
+  let sms = { mode: "test", provider: "kavenegar", sender: "" };
+  try {
+    if (smsResult.rows[0]?.value) sms = { ...sms, ...JSON.parse(String(smsResult.rows[0].value)) };
+  } catch { /* use safe defaults */ }
   const t = (v: string) => (v === "24:00" ? "00:00" : v.padStart(5, "0"));
 
   return (
@@ -37,7 +52,38 @@ export default async function AdminSettingsPage({ searchParams }: PageProps<"/ad
         </p>
       )}
 
-      {/* کلید سریع */}
+      <section className="space-y-3 rounded-2xl border border-border bg-white p-4">
+        <div>
+          <h2 className="text-base font-extrabold">اتصال پنل پیامکی</h2>
+          <p className="mt-1 text-xs leading-6 text-muted">
+            فعلاً حالت آزمایشی را انتخاب کن تا مسیر تنظیمات را بدون ارسال پیامک واقعی بررسی کنیم.
+          </p>
+        </div>
+        <form action={saveSmsGatewayAction} className="space-y-3">
+          <label className="block space-y-1 text-sm font-semibold">
+            وضعیت ارسال پیامک
+            <select name="mode" defaultValue={sms.mode} className={field}>
+              <option value="test">آزمایشی (بدون ارسال پیامک)</option>
+              <option value="live">واقعی (اتصال هنوز فعال نشده)</option>
+            </select>
+          </label>
+          <label className="block space-y-1 text-sm font-semibold">
+            انتخاب پنل پیامکی
+            <select name="provider" defaultValue={sms.provider} className={field}>
+              {SMS_PROVIDERS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          <label className="block space-y-1 text-sm font-semibold">
+            شماره خط ارسال / شناسه فرستنده (اختیاری)
+            <input name="sender" defaultValue={sms.sender} maxLength={80} placeholder="مثلاً شماره یا خط خدماتی" className={field} />
+          </label>
+          <div className="rounded-xl bg-amber-50 px-3 py-3 text-xs leading-6 text-amber-800">
+            برای امنیت، کلید API و رمز پنل در دیتابیس ذخیره نمی‌شوند. بعد از انتخاب سرویس، اطلاعات محرمانه از طریق متغیر امن سرور تنظیم خواهد شد. انتخاب حالت «واقعی» به‌تنهایی پیامک ارسال نمی‌کند؛ اتصال فنی سرویس در مرحله بعد انجام می‌شود.
+          </div>
+          <SubmitButton className="w-full bg-brand py-3 text-base text-on-brand">ذخیره تنظیمات پیامک</SubmitButton>
+        </form>
+      </section>
+
       <section
         className={`space-y-3 rounded-2xl border p-4 ${
           state.open ? "border-emerald-200 bg-emerald-50" : "border-brand/30 bg-brand-soft"
@@ -84,7 +130,6 @@ export default async function AdminSettingsPage({ searchParams }: PageProps<"/ad
         )}
       </section>
 
-      {/* ساعت کاری و زمان‌ها */}
       <form action={saveSettingsAction} className="space-y-5">
         <section className="space-y-3 rounded-2xl border border-border bg-white p-4">
           <h2 className="text-base font-extrabold">ساعت کاری</h2>
@@ -96,13 +141,7 @@ export default async function AdminSettingsPage({ searchParams }: PageProps<"/ad
             {s.hours.map((h, i) => (
               <div key={i} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
                 <label className="flex min-h-11 w-28 items-center gap-2 text-sm font-bold">
-                  <input
-                    type="checkbox"
-                    name={`on_${i}`}
-                    value="1"
-                    defaultChecked={h.on}
-                    className="h-5 w-5 accent-[var(--color-brand)]"
-                  />
+                  <input type="checkbox" name={`on_${i}`} value="1" defaultChecked={h.on} className="h-5 w-5 accent-[var(--color-brand)]" />
                   {DAY_NAMES[i]}
                 </label>
                 <div className="flex flex-1 items-center gap-2" dir="ltr">
@@ -128,13 +167,7 @@ export default async function AdminSettingsPage({ searchParams }: PageProps<"/ad
           </label>
           <label className="block space-y-1 text-sm font-semibold">
             پیام هنگام بسته بودن (اختیاری)
-            <input
-              name="closedMessage"
-              defaultValue={s.closedMessage}
-              maxLength={200}
-              placeholder="مثلاً: ما را در سایر ساعات با تلفن پیدا کنید"
-              className={field}
-            />
+            <input name="closedMessage" defaultValue={s.closedMessage} maxLength={200} placeholder="مثلاً: ما را در سایر ساعات با تلفن پیدا کنید" className={field} />
           </label>
         </section>
 
