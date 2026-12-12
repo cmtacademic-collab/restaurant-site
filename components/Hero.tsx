@@ -30,7 +30,10 @@ export default function Hero() {
             </div>
           </div>
 
-          <h1 className="font-nastaliq text-[1.8rem] font-bold leading-[2.1] tracking-normal text-[#245b54] sm:text-3xl">
+          <h1
+            dir="rtl"
+            className="font-nastaliq block w-full text-right text-[1.8rem] font-bold leading-[2.5] tracking-normal text-[#245b54] sm:text-3xl"
+          >
             رستوران {siteConfig.name}
           </h1>
           <p className="mt-2 max-w-[23rem] text-[13px] font-medium leading-7 text-[#53645d] sm:text-sm">
