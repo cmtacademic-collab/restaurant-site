@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
-import CartButton from "./CartButton";
 
 export default function Header() {
   return (
@@ -28,7 +27,6 @@ export default function Header() {
             </span>
           </span>
         </Link>
-        <CartButton />
       </div>
     </header>
   );
