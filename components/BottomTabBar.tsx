@@ -16,7 +16,7 @@ function toLatinDigits(s: string): string {
 export default function BottomTabBar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { count, subtotal } = useCart();
+  const { count } = useCart();
   const { setOpen } = useCartDrawer();
 
   if (HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
@@ -46,7 +46,7 @@ export default function BottomTabBar() {
               <Icon name="cart" active={onCart} />
               {count > 0 && <span className="absolute -end-3 -top-2 grid h-[17px] min-w-[17px] place-items-center rounded-full border-2 border-white bg-brand px-1 text-[9px] font-extrabold leading-none text-on-brand shadow-sm">{formatNumber(count)}</span>}
             </span>
-            {count > 0 ? <span className="max-w-full truncate text-[9px] tabular-nums text-brand">{formatNumber(subtotal)}</span> : <span>سبد خرید</span>}
+            <span>سبد خرید</span>
           </button>
           <Link href="/my-orders" prefetch={false} aria-current={onMyOrders || onOrder ? "page" : undefined} className={`${tab} ${onMyOrders || onOrder ? activeTab : inactiveTab}`}>
             <Icon name="receipt" active={onMyOrders || onOrder} /><span>سفارش‌های من</span>
