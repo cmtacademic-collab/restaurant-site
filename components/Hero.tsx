@@ -32,7 +32,7 @@ export default function Hero() {
 
           <h1
             dir="rtl"
-            className="font-nastaliq block w-full text-right text-[1.8rem] font-bold leading-[2.5] tracking-normal text-[#245b54] sm:text-3xl"
+            className="font-iran-nastaliq block w-full text-right text-[2rem] font-normal leading-[2.8] tracking-normal text-[#245b54] sm:text-[2.15rem]"
           >
             رستوران {siteConfig.name}
           </h1>

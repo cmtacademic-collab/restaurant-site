@@ -36,11 +36,28 @@
   --font-sans: "Vazirmatn", Tahoma, system-ui, sans-serif;
 }
 
-/* خط نستعلیق (فقط برای نام رستوران در جستجو) و رنگ طلایی */
+/* فونت Noto Nastaliq Urdu برای نام در جستجو */
 .font-nastaliq {
   font-family: "Noto Nastaliq Urdu", "Vazirmatn", serif;
   font-weight: 700;
 }
+
+/* IranNastaliq: فونت نستعلیق فارسی برای تیتر اصلی رستوران.
+   طراحی: حسین زاهدی؛ نسخه وب بهینه‌شده توسط محمد صالح سوزنچی؛ مجوز OFL-1.1 */
+@font-face {
+  font-family: "IranNastaliq";
+  src: url("/fonts/IranNastaliq-Web.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.font-iran-nastaliq {
+  font-family: "IranNastaliq", serif;
+  font-weight: 400;
+  font-synthesis: none;
+}
+
 .text-gold {
   background: linear-gradient(180deg, #f0c85a 0%, #b8801a 100%);
   -webkit-background-clip: text;
