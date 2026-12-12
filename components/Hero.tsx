@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Info } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import OpenStatus from "./OpenStatus";
 
@@ -29,7 +28,11 @@ export default function Hero() {
             </span>
             <div className="flex items-center gap-2">
               <Link href="/info" aria-label="اطلاعات رستوران" title="اطلاعات رستوران" className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#2b7469]/25 bg-white/80 text-[#245b54] shadow-sm transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245b54]">
-                <Info size={17} strokeWidth={2} />
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 16v-4" />
+                  <path d="M12 8h.01" />
+                </svg>
               </Link>
               <div className="rounded-full border border-[#2b7469]/20 bg-white/75 p-1 shadow-sm">
                 <OpenStatus />
