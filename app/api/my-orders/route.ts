@@ -1,9 +1,6 @@
 import { NextResponse } from "next/server";
 import { getOrderByToken } from "@/lib/orders";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
-
 // فقط سفارش‌هایی برگردانده می‌شوند که توکن اختصاصی آن‌ها در مرورگر مشتری ذخیره شده است.
 export async function GET(request: Request) {
   const url = new URL(request.url);
