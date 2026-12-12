@@ -35,13 +35,13 @@ export default function Hero() {
             </Link>
           </div>
 
-          <div className="my-3 flex h-36 w-36 items-center justify-center rounded-[1.8rem] border border-[#2b7469]/30 bg-[#fffdf8] p-3 shadow-[0_12px_30px_rgba(35,63,57,0.16)] ring-4 ring-white/60 sm:h-40 sm:w-40">
+          <div className="my-2 flex w-full items-center justify-center">
             <Image
               src="/hormozan-logo.png"
               alt="نشان رستوران هرمزان"
-              width={320}
-              height={320}
-              className="h-full w-full object-contain [filter:saturate(1.3)_contrast(1.12)]"
+              width={480}
+              height={480}
+              className="h-36 w-36 object-contain sm:h-40 sm:w-40"
               priority
             />
           </div>
