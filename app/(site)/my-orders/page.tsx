@@ -82,7 +82,7 @@ export default function MyOrdersPage() {
           return (
             <Link key={order.token} href={`/order/${order.token}`} className="block rounded-2xl border border-border bg-white p-4 transition hover:border-brand/40 hover:shadow-sm">
               <div className="flex items-center justify-between gap-3">
-                <span className="font-extrabold">سفارش {formatNumber(Number(order.code.replace(/\\D/g, "")) || 0)}</span>
+                <span className="font-extrabold">کد سفارش {order.code}</span>
                 <span className="rounded-full bg-surface px-3 py-1 text-xs font-bold">{ORDER_STATUS_LABELS[order.status] ?? order.status}</span>
               </div>
               <p className="mt-2 text-xs text-muted">{date}</p>
