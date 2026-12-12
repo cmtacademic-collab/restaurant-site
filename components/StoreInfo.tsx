@@ -1,10 +1,12 @@
-import { siteConfig } from "@/config/site";
-import OpenStatus from "./OpenStatus";
-import { hoursLines } from "@/lib/store-hours";
-import { getSettings } from "@/lib/store-settings";
+"use client";
 
-export default async function StoreInfo() {
-  const settings = await getSettings();
+import { siteConfig } from "@/config/site";
+import { useStoreSettings } from "@/lib/store-context";
+import { hoursLines } from "@/lib/store-hours";
+import OpenStatus from "./OpenStatus";
+
+export default function StoreInfo() {
+  const settings = useStoreSettings();
   const lines = hoursLines(settings.hours);
 
   return (
