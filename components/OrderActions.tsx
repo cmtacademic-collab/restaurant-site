@@ -23,8 +23,8 @@ export default function OrderActions({ items, type }: Props) {
   }
   return (
     <button type="button" onClick={reorder} disabled={busy || items.length === 0}
-      className="mt-4 min-h-12 w-full rounded-full bg-brand px-5 text-sm font-extrabold text-on-brand disabled:opacity-60">
-      {busy ? "در حال آماده‌سازی سبد…" : "ثبت دوباره همین سفارش"}
+      className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-brand px-5 text-sm font-extrabold text-on-brand disabled:opacity-60">
+      {busy ? "در حال آماده‌سازی سبد…" : "سفارش مجدد"}
     </button>
   );
 }
