@@ -26,7 +26,7 @@ export default function MenuSearch({
           className="pointer-events-none relative flex items-center gap-1.5 ps-5 text-sm text-muted"
         >
           جستجو در
-          <span className="font-nastaliq text-gold inline-block pb-3 pt-1 text-lg leading-[1.6]">
+          <span className="font-iran-nastaliq text-gold inline-block pb-2 pt-1 text-[1.35rem] leading-[2.1]">
             {siteConfig.name}
           </span>
         </span>
