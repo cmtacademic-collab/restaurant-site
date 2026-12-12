@@ -1,4 +1,3 @@
-
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -39,6 +38,7 @@ export async function submitOrderReportAction(
   await createOrderReport(token, type, message);
 
   revalidatePath(`/order/${token}`);
+  revalidatePath("/my-orders");
   revalidatePath(`/admin/orders/${order.id}`);
   revalidatePath("/admin", "layout");
 }
@@ -61,4 +61,5 @@ export async function submitOrderReviewAction(formData: FormData): Promise<void>
   if (!/^[0-9a-f]{32}$/.test(token)) return;
   await saveOrderReview(token, rating, message);
   revalidatePath(`/order/${token}`);
+  revalidatePath("/my-orders");
 }
