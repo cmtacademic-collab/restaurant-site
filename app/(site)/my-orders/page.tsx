@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useSyncExternalStore, useState } from "react";
-import { formatNumber, formatPrice } from "@/lib/format";
+import OrderActions from "@/components/OrderActions";
+import OrderIssueReport from "@/components/OrderIssueReport";
+import OrderReview from "@/components/OrderReview";
+import { formatPrice } from "@/lib/format";
 import { ORDER_STATUS_LABELS, ORDER_TYPE_LABELS } from "@/lib/order-meta";
 import { lastOrderStore } from "@/lib/last-order-store";
 
@@ -12,7 +15,9 @@ type OrderSummary = {
   status: string;
   createdAt: string;
   total: number;
-  type: string;
+  type: "delivery" | "pickup";
+  items: { itemId: string; name: string; qty: number }[];
+  review: { rating: number; message: string; createdAt: string } | null;
 };
 
 export default function MyOrdersPage() {
@@ -46,7 +51,7 @@ export default function MyOrdersPage() {
         if (!response.ok) throw new Error("Could not load orders");
         const data = await response.json() as { orders: OrderSummary[] };
         setOrders(data.orders);
-      } catch (cause) {
+      } catch {
         if (!controller.signal.aborted) setError(true);
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -76,11 +81,11 @@ export default function MyOrdersPage() {
         </div>
       )}
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         {orders.map((order) => {
           const date = new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tehran" }).format(new Date(order.createdAt));
           return (
-            <Link key={order.token} href={`/order/${order.token}`} className="block rounded-2xl border border-border bg-white p-4 transition hover:border-brand/40 hover:shadow-sm">
+            <article key={order.token} className="rounded-2xl border border-border bg-white p-4">
               <div className="flex items-center justify-between gap-3">
                 <span className="font-extrabold">کد سفارش {order.code}</span>
                 <span className="rounded-full bg-surface px-3 py-1 text-xs font-bold">{ORDER_STATUS_LABELS[order.status] ?? order.status}</span>
@@ -90,8 +95,21 @@ export default function MyOrdersPage() {
                 <span className="text-muted">{ORDER_TYPE_LABELS[order.type] ?? order.type}</span>
                 <span className="font-extrabold">{formatPrice(order.total)}</span>
               </div>
-              <p className="mt-3 text-left text-xs font-bold text-brand">مشاهده جزئیات و پیگیری <span aria-hidden>←</span></p>
-            </Link>
+              {order.items.length > 0 && (
+                <p className="mt-2 text-xs leading-6 text-muted">
+                  {order.items.map((item) => `${item.name} × ${item.qty}`).join("، ")}
+                </p>
+              )}
+              <Link href={`/order/${order.token}`} className="mt-3 inline-flex min-h-10 items-center text-sm font-bold text-brand">
+                مشاهده جزئیات و پیگیری <span className="mr-1" aria-hidden>←</span>
+              </Link>
+
+              <div className="mt-3 space-y-3 border-t border-border pt-3">
+                <OrderActions items={order.items.map((item) => ({ id: item.itemId, qty: item.qty }))} type={order.type} />
+                {order.status !== "cancelled" && <OrderIssueReport token={order.token} />}
+                {order.status === "done" && <OrderReview token={order.token} review={order.review} />}
+              </div>
+            </article>
           );
         })}
       </div>

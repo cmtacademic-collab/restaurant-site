@@ -22,6 +22,12 @@ export async function GET(request: Request) {
       createdAt: order.createdAt,
       total: order.total,
       type: order.type,
+      items: order.items.map((item) => ({
+        itemId: item.itemId,
+        name: item.name,
+        qty: item.qty,
+      })),
+      review: order.review,
     };
   }));
 
