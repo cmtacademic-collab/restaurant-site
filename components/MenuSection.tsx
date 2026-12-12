@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMenu } from "@/lib/menu-context";
 import { matchesQuery } from "@/lib/search";
 import MenuSearch from "./MenuSearch";
+import StoreInfo from "./StoreInfo";
 import ProductCard from "./ProductCard";
 
 export default function MenuSection() {
@@ -105,6 +106,8 @@ export default function MenuSection() {
       <div className="px-4 pb-3 pt-5">
         <MenuSearch value={query} onChange={setQuery} />
       </div>
+
+      {!searching && <StoreInfo />}
 
       {searching && (
         <div className="px-4 pb-10 pt-2">
