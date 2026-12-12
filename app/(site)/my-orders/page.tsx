@@ -81,16 +81,16 @@ export default function MyOrdersPage() {
         </div>
       )}
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {orders.map((order) => {
           const date = new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tehran" }).format(new Date(order.createdAt));
           return (
-            <article key={order.token} className="rounded-2xl border border-border bg-white p-4">
+            <article key={order.token} className="rounded-2xl border border-border bg-white p-4 shadow-sm">
               <div className="flex items-center justify-between gap-3">
                 <span className="font-extrabold">کد سفارش {order.code}</span>
-                <span className="rounded-full bg-surface px-3 py-1 text-xs font-bold">{ORDER_STATUS_LABELS[order.status] ?? order.status}</span>
+                <span className="shrink-0 rounded-full bg-surface px-3 py-1 text-xs font-bold">{ORDER_STATUS_LABELS[order.status] ?? order.status}</span>
               </div>
-              <p className="mt-2 text-xs text-muted">{date}</p>
+              <p className="mt-1.5 text-xs text-muted">{date}</p>
               <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3 text-sm">
                 <span className="text-muted">{ORDER_TYPE_LABELS[order.type] ?? order.type}</span>
                 <span className="font-extrabold">{formatPrice(order.total)}</span>
@@ -100,14 +100,35 @@ export default function MyOrdersPage() {
                   {order.items.map((item) => `${item.name} × ${item.qty}`).join("، ")}
                 </p>
               )}
-              <Link href={`/order/${order.token}`} className="mt-3 inline-flex min-h-10 items-center text-sm font-bold text-brand">
-                مشاهده جزئیات و پیگیری <span className="mr-1" aria-hidden>←</span>
-              </Link>
 
-              <div className="mt-3 space-y-3 border-t border-border pt-3">
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
                 <OrderActions items={order.items.map((item) => ({ id: item.itemId, qty: item.qty }))} type={order.type} />
-                {order.status !== "cancelled" && <OrderIssueReport token={order.token} />}
-                {order.status === "done" && <OrderReview token={order.token} review={order.review} />}
+                <Link href={`/order/${order.token}`} className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-4 text-sm font-bold text-brand">
+                  جزئیات سفارش
+                </Link>
+              </div>
+
+              <div className="mt-2 flex flex-wrap gap-2">
+                {order.status !== "cancelled" && (
+                  <details className="min-w-0 flex-1 rounded-xl border border-amber-200 bg-amber-50">
+                    <summary className="cursor-pointer list-none px-3 py-2.5 text-center text-sm font-bold text-amber-900">
+                      گزارش مشکل سفارش
+                    </summary>
+                    <div className="border-t border-amber-200 p-2">
+                      <OrderIssueReport token={order.token} />
+                    </div>
+                  </details>
+                )}
+                {order.status === "done" && (
+                  <details className="min-w-0 flex-1 rounded-xl border border-border bg-surface">
+                    <summary className="cursor-pointer list-none px-3 py-2.5 text-center text-sm font-bold">
+                      {order.review ? "ویرایش نظر" : "ثبت امتیاز و نظر"}
+                    </summary>
+                    <div className="border-t border-border p-2">
+                      <OrderReview token={order.token} review={order.review} />
+                    </div>
+                  </details>
+                )}
               </div>
             </article>
           );
